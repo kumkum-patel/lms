@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables
+server/.env
+client/.env
+.env
+
+# Build output
+client/dist/
+
+# Uploads (user-generated files)
+server/uploads/*
+!server/uploads/.gitkeep
+!server/uploads/materials/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

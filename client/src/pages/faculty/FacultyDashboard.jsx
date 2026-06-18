@@ -9,6 +9,7 @@ import {
   FaBullhorn,
   FaChartBar,
   FaCog,
+  FaCommentDots,      // ← ADD THIS
 } from "react-icons/fa";
 import "../faculty/style/faculty.css";
 
@@ -68,6 +69,18 @@ function FacultyDashboard() {
           <li className={location.pathname.includes("/faculty/announcements") ? "active" : ""}>
             <Link to="/faculty/announcements">
               <FaCog /> Announcements
+            </Link>
+          </li>
+
+          <li
+            className={
+              location.pathname.includes("/faculty/feedback")
+                ? "active"
+                : ""
+            }
+          >
+            <Link to="/faculty/feedback">
+              <FaCommentDots /> Feedback
             </Link>
           </li>
 

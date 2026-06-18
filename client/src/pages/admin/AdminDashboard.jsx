@@ -5,22 +5,22 @@ import {
   FaUserGraduate,
   FaChalkboardTeacher,
   FaBook,
-  FaClipboardList,
   FaBullhorn,
-  FaChartBar,
-  FaCog,
-  FaChalkboard,   // ← add this
+  FaChalkboard,
+  FaCommentDots,
 } from "react-icons/fa";
 import "../admin/style/admin.css";
 
 function AdminDashboard() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user     = JSON.parse(localStorage.getItem("user"));
   const location = useLocation();
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    localStorage.clear();
     window.location.href = "/login";
   };
+
+  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   return (
     <div className="admin-container">
@@ -30,61 +30,48 @@ function AdminDashboard() {
         <h4 className="logo">ATSS College</h4>
 
         <ul>
-          <li className={location.pathname === "/admin/dashboard" ? "active" : ""}>
+          <li className={isActive("/admin/dashboard") ? "active" : ""}>
             <Link to="/admin/dashboard">
               <FaTachometerAlt /> Dashboard
             </Link>
           </li>
 
-          <li className={location.pathname === "/admin/manage-student" ? "active" : ""}>
+          <li className={isActive("/admin/manage-student") ? "active" : ""}>
             <Link to="/admin/manage-student">
               <FaUserGraduate /> Manage Students
             </Link>
           </li>
 
-
-          <li className={location.pathname === "/admin/manage-faculty" ? "active" : ""}>
+          <li className={isActive("/admin/manage-faculty") ? "active" : ""}>
             <Link to="/admin/manage-faculty">
               <FaChalkboardTeacher /> Manage Faculty
             </Link>
           </li>
 
-          {/* ← ADD THIS RIGHT HERE */}
-          <li className={location.pathname === "/admin/assign-subjects" ? "active" : ""}>
+          <li className={isActive("/admin/assign-subjects") ? "active" : ""}>
             <Link to="/admin/assign-subjects">
               <FaChalkboard /> Assign Subjects
             </Link>
           </li>
 
-          <li className={location.pathname === "/admin/courses" ? "active" : ""}>
+          <li className={isActive("/admin/courses") ? "active" : ""}>
             <Link to="/admin/courses">
               <FaBook /> Manage Courses
             </Link>
           </li>
 
-          <li className={location.pathname === "/admin/assignments" ? "active" : ""}>
-            <Link to="/admin/assignments">
-              <FaClipboardList /> Assignments
-            </Link>
-          </li>
-
-          <li className={location.pathname === "/admin/announcements" ? "active" : ""}>
+          <li className={isActive("/admin/announcements") ? "active" : ""}>
             <Link to="/admin/announcements">
               <FaBullhorn /> Announcements
             </Link>
           </li>
 
-          <li className={location.pathname === "/admin/reports" ? "active" : ""}>
-            <Link to="/admin/reports">
-              <FaChartBar /> Reports
+          {/* ✅ NEW — Feedback (replaces Assignments + Reports) */}
+          <li className={isActive("/admin/feedback") ? "active" : ""}>
+            <Link to="/admin/feedback">
+              <FaCommentDots /> Feedback
             </Link>
           </li>
-
-          {/* <li className={location.pathname === "/admin/settings" ? "active" : ""}>
-            <Link to="/admin/settings">
-              <FaCog /> Settings
-            </Link>
-          </li> */}
         </ul>
       </div>
 
@@ -94,7 +81,6 @@ function AdminDashboard() {
         {/* TOPBAR */}
         <div className="topbar">
           <h5>Welcome Back! {user?.name || "Admin"}</h5>
-
           <button onClick={handleLogout} className="logout-btn">
             Logout ⏻
           </button>

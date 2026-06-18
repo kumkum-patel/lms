@@ -27,6 +27,7 @@ import submissionRoutes from "./routes/submissionRoutes.js";
 import gradeRoutes from "./routes/gradeRoutes.js";
 import quizRoutes from "./routes/quizRoutes.js";
 import reportRoutes from "./routes/reportsRoutes.js";
+import feedbackRoutes from "./routes/feedbackRoutes.js";
 
 
 // OTP ROUTE
@@ -81,6 +82,7 @@ app.use("/api/subject-assign", subjectAssignRoutes);
 app.use("/api/grades", gradeRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
 // =============================
 // ROOT CHECK

@@ -17,8 +17,6 @@ import Login from "./pages/landing/Login";
 import Register from "./pages/landing/Register";
 import Career from "./pages/landing/Career";
 import ForgotPassword from "./pages/landing/ForgotPassword";
-
-// ✅ Renamed to avoid conflict
 import CourseDetailsLanding from "./pages/landing/CourseDetails";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -32,10 +30,12 @@ import DepartmentStudentList from "./pages/admin/DepartmentStudentList";
 import SelectYear from "./pages/admin/SelectYear";
 
 import Courses from "./pages/admin/Courses";
-import Assignments from "./pages/admin/Assignments";
+
 import AssignSubjects from "./pages/admin/AssignSubjects";
 import Announcements from "./pages/admin/Announcements";
-import Reports from "./pages/admin/Reports";
+import AdminFeedbackDashboard from "./pages/admin/AdminFeedbackDashboard";
+import CreateFeedbackForm from "./pages/admin/CreateFeedbackForm";
+import ViewFeedbackResponses from "./pages/admin/ViewFeedbackResponses";
 import Settings from "./pages/admin/Settings";
 //15
 import ManageFaculty from "./pages/admin/ManageFaculty";
@@ -48,6 +48,7 @@ import DepartmentFacultyList from "./pages/admin/DepartmentFacultyList";
 import Dashboard2 from "./pages/faculty/Dashboard";
 import MyCourses from "./pages/faculty/MyCourses";
 import Assignment from "./pages/faculty/Assignment";
+import FacultyFeedback from "./pages/faculty/FacultyFeedback";
 import Attendance from "./pages/faculty/Attendance";
 import Grades from "./pages/faculty/Grades";
 import Announcement from "./pages/faculty/Announcement";
@@ -60,7 +61,7 @@ import CreateAssignment from "./pages/faculty/CreateAssignment";
 import SubmitAssignment from "./pages/student/SubmitAssignment";
 
 // Student
-import StudentCourses from "./pages/student/MyCourses";
+
 import StudentDashboard from "./pages/student/StudentDashboard";
 import Dashboard1 from "./pages/student/Dashboard";
 import StudentMyCourses from "./pages/student/MyCourses";
@@ -69,6 +70,7 @@ import StudentAssignment from "./pages/student/Assignments";
 import StudentAttendance from "./pages/student/Attendance";
 import StudentGrades from "./pages/student/Grades";
 import Materials from "./pages/student/Materials";
+import StudentFeedback from "./pages/student/StudentFeedback";
 import StudentProfile from "./pages/student/Profile";
 import StudentAnnouncement from "./pages/student/Announcement";
 
@@ -103,38 +105,60 @@ function App() {
           {/* Admin Routes */}
           <Route path="/admin" element={<AdminDashboard />}>
             <Route index element={<Dashboard />} />
+
             <Route path="dashboard" element={<Dashboard />} />
-            {/* <Route path="students" element={<Students />} /> */}
 
             <Route path="courses" element={<Courses />} />
-            <Route path="assignments" element={<Assignments />} />
+
             <Route path="announcements" element={<Announcements />} />
-            <Route path="reports" element={<Reports />} />
+
+            <Route path="feedback" element={<AdminFeedbackDashboard />} />
+            <Route path="feedback/create" element={<CreateFeedbackForm />} />
+            <Route path="feedback/responses/:formId" element={<ViewFeedbackResponses />} />
+
             <Route path="settings" element={<Settings />} />
-            <Route path="/admin/manage-faculty" element={<ManageFaculty />} />
-            <Route path="/admin/faculty/add" element={<AddFaculty />} />
-            {/* ✅ FIXED — two separate routes */}
-            <Route path="/admin/assign-subjects" element={<AssignSubjects />} />
-            <Route path="/admin/view-faculty" element={<ViewFacultyDepartments />} />
+
+            <Route path="manage-faculty" element={<ManageFaculty />} />
+
+            <Route path="faculty/add" element={<AddFaculty />} />
+
+            <Route path="assign-subjects" element={<AssignSubjects />} />
+
             <Route
-              path="/admin/view-faculty/:dept"
+              path="view-faculty"
+              element={<ViewFacultyDepartments />}
+            />
+
+            <Route
+              path="view-faculty/:dept"
               element={<DepartmentFacultyList />}
             />
 
-            <Route path="/admin/manage-student" element={<ManageStudent />} />
-            <Route path="/admin/student/add" element={<AddStudent />} />
             <Route
-              path="/admin/view-student"
+              path="manage-student"
+              element={<ManageStudent />}
+            />
+
+            <Route
+              path="student/add"
+              element={<AddStudent />}
+            />
+
+            <Route
+              path="view-student"
               element={<ViewStudentDepartment />}
             />
+
             <Route
-              path="/admin/view-student/:dept"
+              path="view-student/:dept"
               element={<DepartmentStudentList />}
             />
+
             <Route
-              path="/admin/students/:dept/:year"
+              path="students/:dept/:year"
               element={<SelectYear />}
             />
+
             <Route
               path="*"
               element={
@@ -146,25 +170,58 @@ function App() {
           </Route>
 
           {/* Faculty Routes */}
+
           <Route path="/faculty" element={<FacultyDashboard />}>
+
             <Route index element={<MyCourses />} />
+
             <Route path="dashboard" element={<Dashboard2 />} />
+
             <Route path="courses" element={<MyCourses />} />
+
             <Route path="assignments" element={<Assignment />} />
-            {/* 8 */}
-            <Route path="submissions" element={<FacultySubmissions />} />
-            {/* 8 */}
+
+            <Route path="feedback" element={<FacultyFeedback />} />
+
             <Route
-              path="/faculty/create-assignment"
+              path="submissions"
+              element={<FacultySubmissions />}
+            />
+
+            <Route
+              path="create-assignment"
               element={<CreateAssignment />}
             />
 
-            <Route path="attendance" element={<Attendance />} />
-            <Route path="announcements" element={<Announcement />} />
-            <Route path="upload" element={<UploadMaterials />} />
-            <Route path="students" element={<Student />} />
-            <Route path="grades" element={<Grades />} />
-            <Route path="profile" element={<Profile />} />
+            <Route
+              path="attendance"
+              element={<Attendance />}
+            />
+
+            <Route
+              path="announcements"
+              element={<Announcement />}
+            />
+
+            <Route
+              path="upload"
+              element={<UploadMaterials />}
+            />
+
+            <Route
+              path="students"
+              element={<Student />}
+            />
+
+            <Route
+              path="grades"
+              element={<Grades />}
+            />
+
+            <Route
+              path="profile"
+              element={<Profile />}
+            />
 
             <Route
               path="*"
@@ -174,25 +231,69 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
           </Route>
 
           {/* Student Routes */}
+
           <Route path="/student" element={<StudentDashboard />}>
+
             <Route index element={<StudentMyCourses />} />
-            <Route path="dashboard" element={<Dashboard1 />} />
-            <Route path="courses" element={<StudentMyCourses />} />
 
-            {/* ✅ Fixed route */}
-            <Route path="course/:id" element={<CourseDetailsStudent />} />
+            <Route
+              path="dashboard"
+              element={<Dashboard1 />}
+            />
 
-            <Route path="assignments" element={<StudentAssignment />} />
-            <Route path="attendance" element={<StudentAttendance />} />
-            <Route path="announcements" element={<StudentAnnouncement />} />
-            <Route path="material" element={<Materials />} />
-            <Route path="grades" element={<StudentGrades />} />
-            <Route path="profile" element={<StudentProfile />} />
-            {/* 8 */}
-            <Route path="/student/submit/:id" element={<SubmitAssignment />} />
+            <Route
+              path="courses"
+              element={<StudentMyCourses />}
+            />
+
+            <Route
+              path="course/:id"
+              element={<CourseDetailsStudent />}
+            />
+
+            <Route
+              path="assignments"
+              element={<StudentAssignment />}
+            />
+
+            <Route
+              path="attendance"
+              element={<StudentAttendance />}
+            />
+
+            <Route
+              path="announcements"
+              element={<StudentAnnouncement />}
+            />
+
+            <Route
+              path="material"
+              element={<Materials />}
+            />
+
+            <Route
+              path="grades"
+              element={<StudentGrades />}
+            />
+
+            <Route
+              path="feedback"
+              element={<StudentFeedback />}
+            />
+
+            <Route
+              path="profile"
+              element={<StudentProfile />}
+            />
+
+            <Route
+              path="submit/:id"
+              element={<SubmitAssignment />}
+            />
 
             <Route
               path="*"
@@ -202,6 +303,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
           </Route>
         </Routes>
       </div>

@@ -25,11 +25,23 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import FacultyDashboard from "./pages/faculty/FacultyDashboard";
 
 import Dashboard from "./pages/admin/Dashboard";
+// import ManageDepartment from "./pages/admin/ManageDepartment";
 import ManageStudent from "./pages/admin/ManageStudent";
 import AddStudent from "./pages/admin/AddStudent";
 import ViewStudentDepartment from "./pages/admin/ViewStudentDepartment";
 import DepartmentStudentList from "./pages/admin/DepartmentStudentList";
 import SelectYear from "./pages/admin/SelectYear";
+
+// Department Pages
+import HODDepartment from "./pages/admin/departments/HODDepartment";
+import TPODepartment from "./pages/admin/departments/TPODepartment";
+import AccountsDepartment from "./pages/admin/departments/AccountsDepartment";
+import ExaminationDepartment from "./pages/admin/departments/ExaminationDepartment";
+import LibraryDepartment from "./pages/admin/departments/LibraryDepartment";
+import AdmissionDepartment from "./pages/admin/departments/AdmissionDepartment";
+import AdministrationOffice from "./pages/admin/departments/AdministrationOffice";
+import PrincipalOffice from "./pages/admin/departments/PrincipalOffice";
+
 
 import Courses from "./pages/admin/Courses";
 import Assignments from "./pages/admin/Assignments";
@@ -120,6 +132,52 @@ function App() {
               path="/admin/view-faculty/:dept"
               element={<DepartmentFacultyList />}
             />
+
+            {/* <Route path="/admin/manage-department" element={<ManageDepartment />} />   */}
+
+            {/* Department Routes */}
+
+            <Route
+              path="departments/hod"
+              element={<HODDepartment />}
+            />
+
+            <Route
+              path="departments/tpo"
+              element={<TPODepartment />}
+            />
+
+            <Route
+              path="departments/accounts"
+              element={<AccountsDepartment />}
+            />
+
+            <Route
+              path="departments/examination"
+              element={<ExaminationDepartment />}
+            />
+
+            <Route
+              path="departments/library"
+              element={<LibraryDepartment />}
+            />
+
+            <Route
+              path="departments/admission"
+              element={<AdmissionDepartment />}
+            />
+
+
+            <Route
+              path="departments/admin-office"
+              element={<AdministrationOffice />}
+            />
+
+            <Route
+              path="departments/principal"
+              element={<PrincipalOffice />}
+            />
+
 
             <Route path="/admin/manage-student" element={<ManageStudent />} />
             <Route path="/admin/student/add" element={<AddStudent />} />

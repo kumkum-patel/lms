@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { useState } from "react";
 import {
   FaTachometerAlt,
   FaUserGraduate,
@@ -9,7 +10,9 @@ import {
   FaBullhorn,
   FaChartBar,
   FaCog,
-  FaChalkboard,   // ← add this
+  FaChalkboard, 
+  FaBuilding,
+   FaChevronDown, FaChevronUp   // ← add this
 } from "react-icons/fa";
 import "../admin/style/admin.css";
 
@@ -21,6 +24,8 @@ function AdminDashboard() {
     localStorage.removeItem("user");
     window.location.href = "/login";
   };
+
+  const [showDepartments, setShowDepartments] = useState(false);
 
   return (
     <div className="admin-container">
@@ -35,6 +40,75 @@ function AdminDashboard() {
               <FaTachometerAlt /> Dashboard
             </Link>
           </li>
+
+            {/* Manage Department */}
+         <li>
+  <a
+    href="#!"
+    onClick={() => setShowDepartments(!showDepartments)}
+  >
+    <FaBuilding />
+    Manage Department
+    {showDepartments ? <FaChevronUp /> : <FaChevronDown />}
+  </a>
+</li>
+
+{showDepartments && (
+  <>
+    <li className="department-submenu">
+      <Link to="/admin/departments/hod">HOD Department</Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/tpo">
+        Training & Placement Cell
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/accounts">
+        Accounts Department
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/examination">
+        Examination Department
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/library">
+        Library Department
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/admission">
+        Admission Department
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/student-section">
+        Student Section
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/admin-office">
+        Administration Office
+      </Link>
+    </li>
+
+    <li className="department-submenu">
+      <Link to="/admin/departments/principal">
+        Principal Office
+      </Link>
+    </li>
+  </>
+)}
+
 
           <li className={location.pathname === "/admin/manage-student" ? "active" : ""}>
             <Link to="/admin/manage-student">

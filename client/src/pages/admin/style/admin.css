@@ -368,3 +368,7 @@ input:disabled {
     transform: scale(1);
   }
 }
+.department-submenu {
+  padding-left: 30px;
+}
+

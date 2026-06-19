@@ -24,7 +24,7 @@ import subjectAssignRoutes from "./routes/subjectAssignRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
 import assignmentRoutes from "./routes/assignmentRoutes.js";
 import submissionRoutes from "./routes/submissionRoutes.js";
-import gradeRoutes from "./routes/gradeRoutes.js";
+import examRoutes from "./routes/examRoutes.js";
 import quizRoutes from "./routes/quizRoutes.js";
 import reportRoutes from "./routes/reportsRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
@@ -79,7 +79,7 @@ app.use("/api/otp", otpRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/subject-assign", subjectAssignRoutes);
 
-app.use("/api/grades", gradeRoutes);
+app.use("/api/exam", examRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/feedback", feedbackRoutes);

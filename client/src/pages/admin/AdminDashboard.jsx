@@ -8,11 +8,12 @@ import {
   FaBullhorn,
   FaChalkboard,
   FaCommentDots,
+  FaFileAlt
 } from "react-icons/fa";
 import "../admin/style/admin.css";
 
 function AdminDashboard() {
-  const user     = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user"));
   const location = useLocation();
 
   const handleLogout = () => {
@@ -64,6 +65,10 @@ function AdminDashboard() {
             <Link to="/admin/announcements">
               <FaBullhorn /> Announcements
             </Link>
+          </li>
+
+          <li className={isActive("/admin/exams") ? "active" : ""}>
+            <Link to="/admin/exams"><FaFileAlt /> Exams</Link>
           </li>
 
           {/* ✅ NEW — Feedback (replaces Assignments + Reports) */}

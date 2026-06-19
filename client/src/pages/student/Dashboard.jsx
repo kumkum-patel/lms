@@ -92,8 +92,8 @@ function Dashboard() {
         <div className="col-md-3">
           <div className="stat-card">
             <div>
-              <p>Average Grade</p>
-              <h3>{stats.grade}</h3>
+              <p>Exams</p>
+              <h3>{stats.exams}</h3>
             </div>
             <div className="stat-icon orange">
               <MdBarChart />

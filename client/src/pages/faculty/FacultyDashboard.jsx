@@ -9,7 +9,8 @@ import {
   FaBullhorn,
   FaChartBar,
   FaCog,
-  FaCommentDots,      // ← ADD THIS
+  FaCommentDots,
+  FaFileAlt   // ← ADD THIS
 } from "react-icons/fa";
 import "../faculty/style/faculty.css";
 
@@ -60,58 +61,58 @@ function FacultyDashboard() {
             </Link>
           </li>
 
-          <li className={location.pathname.includes("/faculty/grades") ? "active" : ""}>
-            <Link to="/faculty/grades">
-              <FaChartBar /> Grades
-            </Link>
+          <li className={location.pathname.includes("/faculty/exams") ? "active" : ""}>
+            <Link to="/faculty/exams"><FaFileAlt /> Exams</Link>
           </li>
 
-          <li className={location.pathname.includes("/faculty/announcements") ? "active" : ""}>
-            <Link to="/faculty/announcements">
-              <FaCog /> Announcements
-            </Link>
-          </li>
+          
 
-          <li
-            className={
-              location.pathname.includes("/faculty/feedback")
-                ? "active"
-                : ""
-            }
-          >
-            <Link to="/faculty/feedback">
-              <FaCommentDots /> Feedback
-            </Link>
-          </li>
+        <li className={location.pathname.includes("/faculty/announcements") ? "active" : ""}>
+          <Link to="/faculty/announcements">
+            <FaCog /> Announcements
+          </Link>
+        </li>
 
-          <li className={location.pathname.includes("/faculty/profile") ? "active" : ""}>
-            <Link to="/faculty/profile"> {/* ✅ FIXED */}
-              <FaCog /> Profile
-            </Link>
-          </li>
+        <li
+          className={
+            location.pathname.includes("/faculty/feedback")
+              ? "active"
+              : ""
+          }
+        >
+          <Link to="/faculty/feedback">
+            <FaCommentDots /> Feedback
+          </Link>
+        </li>
 
-        </ul>
-      </div>
+        <li className={location.pathname.includes("/faculty/profile") ? "active" : ""}>
+          <Link to="/faculty/profile"> {/* ✅ FIXED */}
+            <FaCog /> Profile
+          </Link>
+        </li>
 
-      {/* MAIN */}
-      <div className="main">
-
-        {/* TOPBAR */}
-        <div className="topbar">
-          <h5>Welcome Back! {user?.name || "Faculty"}</h5>
-
-          <button onClick={handleLogout} className="logout-btn">
-            Logout ⏻
-          </button>
-        </div>
-
-        {/* CONTENT */}
-        <div className="content">
-          <Outlet />
-        </div>
-
-      </div>
+      </ul>
     </div>
+
+      {/* MAIN */ }
+  <div className="main">
+
+    {/* TOPBAR */}
+    <div className="topbar">
+      <h5>Welcome Back! {user?.name || "Faculty"}</h5>
+
+      <button onClick={handleLogout} className="logout-btn">
+        Logout ⏻
+      </button>
+    </div>
+
+    {/* CONTENT */}
+    <div className="content">
+      <Outlet />
+    </div>
+
+  </div>
+    </div >
   );
 }
 

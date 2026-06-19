@@ -36,11 +36,13 @@ import Announcements from "./pages/admin/Announcements";
 import AdminFeedbackDashboard from "./pages/admin/AdminFeedbackDashboard";
 import CreateFeedbackForm from "./pages/admin/CreateFeedbackForm";
 import ViewFeedbackResponses from "./pages/admin/ViewFeedbackResponses";
+
+
 import Settings from "./pages/admin/Settings";
 //15
 import ManageFaculty from "./pages/admin/ManageFaculty";
 import AddFaculty from "./pages/admin/AddFaculty";
-
+import AdminExams from "./pages/admin/AdminExams";
 import ViewFacultyDepartments from "./pages/admin/ViewFacultyDepartments";
 import DepartmentFacultyList from "./pages/admin/DepartmentFacultyList";
 
@@ -50,7 +52,8 @@ import MyCourses from "./pages/faculty/MyCourses";
 import Assignment from "./pages/faculty/Assignment";
 import FacultyFeedback from "./pages/faculty/FacultyFeedback";
 import Attendance from "./pages/faculty/Attendance";
-import Grades from "./pages/faculty/Grades";
+import FacultyExams from "./pages/faculty/FacultyExams";
+import CreateExam from "./pages/faculty/CreateExam";
 import Announcement from "./pages/faculty/Announcement";
 import UploadMaterials from "./pages/faculty/UploadMaterials";
 import Profile from "./pages/faculty/Profile";
@@ -68,7 +71,9 @@ import StudentMyCourses from "./pages/student/MyCourses";
 import CourseDetailsStudent from "./pages/student/CourseDetails";
 import StudentAssignment from "./pages/student/Assignments";
 import StudentAttendance from "./pages/student/Attendance";
-import StudentGrades from "./pages/student/Grades";
+import StudentExams from "./pages/student/StudentExams";
+import AttemptExam from "./pages/student/AttemptExam";
+import StudentResults from "./pages/student/StudentResults";
 import Materials from "./pages/student/Materials";
 import StudentFeedback from "./pages/student/StudentFeedback";
 import StudentProfile from "./pages/student/Profile";
@@ -116,6 +121,8 @@ function App() {
             <Route path="feedback/create" element={<CreateFeedbackForm />} />
             <Route path="feedback/responses/:formId" element={<ViewFeedbackResponses />} />
 
+            <Route path="create-exam" element={<CreateExam />} />
+
             <Route path="settings" element={<Settings />} />
 
             <Route path="manage-faculty" element={<ManageFaculty />} />
@@ -149,6 +156,8 @@ function App() {
               element={<ViewStudentDepartment />}
             />
 
+
+            <Route path="exams" element={<AdminExams />} />
             <Route
               path="view-student/:dept"
               element={<DepartmentStudentList />}
@@ -213,9 +222,13 @@ function App() {
               element={<Student />}
             />
 
-            <Route
-              path="grades"
-              element={<Grades />}
+
+            <Route path="exams"
+              element={<FacultyExams />}
+            />
+
+            <Route path="create-exam"
+              element={<CreateExam />}
             />
 
             <Route
@@ -275,9 +288,16 @@ function App() {
               element={<Materials />}
             />
 
-            <Route
-              path="grades"
-              element={<StudentGrades />}
+            <Route path="exams"
+              element={<StudentExams />}
+            />
+
+            <Route path="exam/:id"
+              element={<AttemptExam />}
+            />
+
+            <Route path="results"
+              element={<StudentResults />}
             />
 
             <Route

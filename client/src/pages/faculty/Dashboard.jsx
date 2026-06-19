@@ -3,6 +3,7 @@ import { FaChalkboardTeacher } from "react-icons/fa";
 import { HiOutlineBookOpen } from "react-icons/hi";
 import { BsClipboardCheck } from "react-icons/bs";
 import { FaChartLine } from "react-icons/fa";
+import { FaFileAlt } from "react-icons/fa";
 
 const API = "http://localhost:5000/api/faculty";
 
@@ -101,6 +102,18 @@ function Dashboard() {
             </div>
             <div className="stat-icon green">
               <FaChartLine />
+            </div>
+          </div>
+        </div>
+
+        <div className="col-md-3">
+          <div className="stat-card">
+            <div>
+              <p>Exams</p>
+              <h3>{stats.exams}</h3>
+            </div>
+            <div className="stat-icon green">
+              <FaFileAlt />
             </div>
           </div>
         </div>

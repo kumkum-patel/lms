@@ -9,7 +9,8 @@ import {
   FaBullhorn,
   FaChartBar,
   FaCog,
-  FaCommentDots
+  FaCommentDots,
+  FaFileAlt   // ← ADD THIS
 } from "react-icons/fa";
 import "../student/style/student.css";
 
@@ -91,15 +92,10 @@ function StudentDashboard() {
             </Link>
           </li>
 
-          <li
-            className={
-              location.pathname.includes("/student/grades") ? "active" : ""
-            }
-          >
-            <Link to="/student/grades">
-              <FaChartBar /> Grades
-            </Link>
+          <li className={location.pathname.includes("/student/exams") ? "active" : ""}>
+            <Link to="/student/exams"><FaFileAlt /> Exams</Link>
           </li>
+
           <li
             className={
               location.pathname.includes("/student/feedback")

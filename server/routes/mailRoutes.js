@@ -10,19 +10,20 @@ router.post("/send-mail", async (req, res) => {
   const { name, email, subject, message } = req.body;
 
   try {
-    // ✅ Create transporter (Gmail)
+    // ✅ Create transporter (Gmail) — credentials now read from .env
+    // (previously hardcoded here; moved to MAIL_USER / MAIL_PASS)
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: "amreshwarad1234@gmail.com",       // 👉 your email
-        pass: "slsnhtorjtpelcoq"          // 👉 app password (not normal password)
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
       }
     });
 
     // ✅ Mail options
     const mailOptions = {
       from: email,
-      to: "amreshwarad1234@gmail.com", // 👉 where you want to receive
+      to: process.env.MAIL_USER, // 👉 where you want to receive
       subject: subject || "New Contact Message",
       html: `
         <h3>New Message from Contact Form</h3>

@@ -7,7 +7,7 @@ function Navbar() {
   return (
     <nav
       className="navbar navbar-expand-lg bg-white shadow-sm fixed-top"
-      style={{ fontFamily: "Inter, sans-serif", padding: "14px 40px"  }}
+      style={{ fontFamily: "Inter, sans-serif", padding: "14px 40px" }}
     >
       <div className="container-fluid">
         {/* Logo */}
@@ -79,9 +79,15 @@ function Navbar() {
               </Link>
             </li>
 
-             <li className="nav-item">
+            <li className="nav-item">
               <Link className="nav-link nav-hover fw-medium" to="/career">
                 Placement
+              </Link>
+            </li>
+
+            <li className="nav-item">
+              <Link className="enroll-btn" to="/enroll">
+                Enroll Now
               </Link>
             </li>
 

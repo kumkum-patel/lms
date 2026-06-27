@@ -28,6 +28,14 @@ import examRoutes from "./routes/examRoutes.js";
 import quizRoutes from "./routes/quizRoutes.js";
 import reportRoutes from "./routes/reportsRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
+import enquiryRoutes from "./routes/enquiryRoutes.js";
+import admissionRoutes, { emailRouter } from "./routes/admissionRoutes.js";
+import marksRoutes from "./routes/marksRoutes.js";
+import classRoutes from "./routes/classRoutes.js";
+import reportCardRoutes from "./routes/reportCardRoutes.js";
+import ptmRoutes from "./routes/ptmRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import teacherMessageRoutes from "./routes/teacherMessageRoutes.js";
 
 
 // OTP ROUTE
@@ -83,6 +91,15 @@ app.use("/api/exam", examRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/enquiries", enquiryRoutes);
+app.use("/api/admission", admissionRoutes);
+app.use("/api/email", emailRouter);
+app.use("/api/marks", marksRoutes);
+app.use("/api/classes", classRoutes);
+app.use("/api/report-cards", reportCardRoutes);
+app.use("/api/ptm", ptmRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/teacher-messages", teacherMessageRoutes);
 
 // =============================
 // ROOT CHECK

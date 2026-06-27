@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { FaUserPlus, FaUserGraduate } from "react-icons/fa";
+import { FaUserPlus, FaUserGraduate, FaChalkboardTeacher } from "react-icons/fa";
 
 export default function ManageStudent() {
   const navigate = useNavigate();
@@ -94,6 +94,46 @@ export default function ManageStudent() {
 
               <h3 className="fw-bold">View Students</h3>
               <p className="text-muted mb-0">Course & year wise student list</p>
+            </div>
+          </div>
+
+          {/* Assign Students to Class */}
+          <div className="col-lg-4 col-md-6">
+            <div
+              className="card border-0 text-center p-5"
+              style={{
+                borderRadius: "40px",
+                cursor: "pointer",
+                transition: "0.35s",
+                boxShadow: "0 20px 60px rgba(0,0,0,0.10)"
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.transform = "translateY(-10px) scale(1.03)";
+                e.currentTarget.style.boxShadow = "0 30px 70px rgba(245,158,11,0.30)";
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.transform = "scale(1)";
+                e.currentTarget.style.boxShadow = "0 20px 60px rgba(0,0,0,0.10)";
+              }}
+              onClick={() => navigate("/admin/assign-students-to-class")}
+            >
+              <div
+                className="mx-auto mb-4 d-flex align-items-center justify-content-center"
+                style={{
+                  width: "95px",
+                  height: "95px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg,#f59e0b,#ef4444)",
+                  color: "white",
+                  fontSize: "38px",
+                  boxShadow: "0 15px 35px rgba(245,158,11,0.35)"
+                }}
+              >
+                <FaChalkboardTeacher />
+              </div>
+
+              <h3 className="fw-bold">Assign to Class</h3>
+              <p className="text-muted mb-0">Link students to their class (required for PTM)</p>
             </div>
           </div>
 

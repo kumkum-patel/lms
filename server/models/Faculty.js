@@ -47,6 +47,24 @@ const facultySchema = new mongoose.Schema(
         type: String,
       },
     ],
+
+    // ── Roles (Parent Portal spec) ─────────────────────────────
+    // A faculty member can hold any combination of these roles —
+    // e.g. someone can be both a Subject Teacher (see SubjectAssignment)
+    // AND a Class Teacher for one specific class, AND an HOD.
+    isClassTeacher: {
+      type: Boolean,
+      default: false,
+    },
+    isHOD: {
+      type: Boolean,
+      default: false,
+    },
+    hodDepartment: {
+      // Only meaningful if isHOD is true — which department they head
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Department",
+    },
   },
   { timestamps: true }
 );

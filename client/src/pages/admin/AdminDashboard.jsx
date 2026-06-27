@@ -55,6 +55,18 @@ function AdminDashboard() {
             </Link>
           </li>
 
+          <li className={isActive("/admin/manage-classes") ? "active" : ""}>
+            <Link to="/admin/manage-classes">
+              <FaChalkboard /> Manage Classes
+            </Link>
+          </li>
+
+          <li className={isActive("/admin/assign-students-to-class") ? "active" : ""}>
+            <Link to="/admin/assign-students-to-class">
+              <FaChalkboardTeacher /> Assign to Class
+            </Link>
+          </li>
+
           <li className={isActive("/admin/courses") ? "active" : ""}>
             <Link to="/admin/courses">
               <FaBook /> Manage Courses

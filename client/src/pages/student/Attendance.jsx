@@ -24,9 +24,11 @@ const Attendance = () => {
   const fetchAll = async () => {
     setLoading(true);
     try {
+      const token = localStorage.getItem("token");
+      const headers = { Authorization: `Bearer ${token}` };
       const [recRes, anaRes] = await Promise.all([
-        axios.get(`${API}/student/${studentId}`),
-        axios.get(`${API}/analytics/${studentId}`),
+        axios.get(`${API}/student/${studentId}`, { headers }),
+        axios.get(`${API}/analytics/${studentId}`, { headers }),
       ]);
       setRecords(recRes.data.records   || []);
       setAnalytics(anaRes.data         || null);

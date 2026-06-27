@@ -40,3 +40,58 @@ export const authorizeRoles = (...roles) => {
     next();
   };
 };
+
+// ─────────────────────────────────────────────────────────────
+// VERIFY STUDENT ACCESS
+// For routes shaped like /:studentId or /student/:id — ensures the
+// requester is actually allowed to see THIS specific student's data,
+// not just any student's by guessing an ID. Always chain AFTER protect.
+//
+//   admin / faculty → always allowed (staff can see any student)
+//   student         → only their OWN data (req.user.id's Student doc)
+//   parent          → only if the requested student is one of their
+//                     linked children
+//
+// Usage: router.get("/student/:id", protect, verifyStudentAccess("id"), getStudentAttendance)
+// The paramName argument tells it which req.params key holds the
+// target student's _id (different routes name it differently: "id"
+// vs "studentId").
+// ─────────────────────────────────────────────────────────────
+export const verifyStudentAccess = (paramName = "id") => {
+  return async (req, res, next) => {
+    try {
+      const targetStudentId = req.params[paramName];
+
+      if (req.user.role === "admin" || req.user.role === "faculty") {
+        return next();
+      }
+
+      if (req.user.role === "student") {
+        // Lazy import to avoid circular import issues at module load time
+        const { default: Student } = await import("../models/Student.js");
+        const ownStudent = await Student.findOne({ userId: req.user.id }).select("_id");
+        if (ownStudent && ownStudent._id.toString() === targetStudentId) {
+          return next();
+        }
+        return res.status(403).json({ success: false, message: "Access denied: not your own record" });
+      }
+
+      if (req.user.role === "parent") {
+        const { default: Parent } = await import("../models/Parent.js");
+        const parentProfile = await Parent.findOne({ userId: req.user.id }).select("children");
+        const isOwnChild = parentProfile?.children?.some(
+          (childId) => childId.toString() === targetStudentId
+        );
+        if (isOwnChild) {
+          return next();
+        }
+        return res.status(403).json({ success: false, message: "Access denied: not your child's record" });
+      }
+
+      return res.status(403).json({ success: false, message: "Access denied" });
+    } catch (err) {
+      console.error("VERIFY STUDENT ACCESS ERROR:", err);
+      return res.status(500).json({ success: false, message: "Server error" });
+    }
+  };
+};

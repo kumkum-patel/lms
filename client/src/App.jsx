@@ -18,9 +18,18 @@ import Register from "./pages/landing/Register";
 import Career from "./pages/landing/Career";
 import ForgotPassword from "./pages/landing/ForgotPassword";
 import CourseDetailsLanding from "./pages/landing/CourseDetails";
+import EnrollNow from "./pages/landing/EnrollNow";
+import AdmissionForm from "./pages/landing/AdmissionForm";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import FacultyDashboard from "./pages/faculty/FacultyDashboard";
+import AdmissionOfficerDashboard from "./pages/admission/AdmissionOfficerDashboard";
+import AdmissionStatsDashboard from "./pages/admission/AdmissionStatsDashboard";
+import EnquiryDashboard from "./pages/admission/EnquiryDashboard";
+import AdmissionFormsReview from "./pages/admission/AdmissionFormsReview";
+import AdmissionAnalytics from "./pages/admission/AdmissionAnalytics";
+import ParentDashboard from "./pages/parent/ParentDashboard";
+import ParentHome from "./pages/parent/ParentHome";
 
 import Dashboard from "./pages/admin/Dashboard";
 import ManageStudent from "./pages/admin/ManageStudent";
@@ -32,12 +41,12 @@ import SelectYear from "./pages/admin/SelectYear";
 import Courses from "./pages/admin/Courses";
 
 import AssignSubjects from "./pages/admin/AssignSubjects";
+import ManageClasses from "./pages/admin/ManageClasses";
+import AssignStudentsToClass from "./pages/admin/AssignStudentsToClass";
 import Announcements from "./pages/admin/Announcements";
 import AdminFeedbackDashboard from "./pages/admin/AdminFeedbackDashboard";
 import CreateFeedbackForm from "./pages/admin/CreateFeedbackForm";
 import ViewFeedbackResponses from "./pages/admin/ViewFeedbackResponses";
-
-
 import Settings from "./pages/admin/Settings";
 //15
 import ManageFaculty from "./pages/admin/ManageFaculty";
@@ -52,6 +61,9 @@ import MyCourses from "./pages/faculty/MyCourses";
 import Assignment from "./pages/faculty/Assignment";
 import FacultyFeedback from "./pages/faculty/FacultyFeedback";
 import Attendance from "./pages/faculty/Attendance";
+import MarksUpload from "./pages/faculty/MarksUpload";
+import ReportCardGenerator from "./pages/faculty/ReportCardGenerator";
+import SchedulePTM from "./pages/faculty/SchedulePTM";
 import FacultyExams from "./pages/faculty/FacultyExams";
 import CreateExam from "./pages/faculty/CreateExam";
 import Announcement from "./pages/faculty/Announcement";
@@ -85,7 +97,12 @@ function App() {
   const hideLayout =
     location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/faculty") ||
-    location.pathname.startsWith("/student");
+    location.pathname.startsWith("/student") ||
+    location.pathname.startsWith("/admission/dashboard") ||
+    location.pathname.startsWith("/admission/enquiries") ||
+    location.pathname.startsWith("/admission/forms") ||
+    location.pathname.startsWith("/admission/analytics") ||
+    location.pathname.startsWith("/parent");
 
   return (
     <>
@@ -106,6 +123,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/career" element={<Career />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/enroll" element={<EnrollNow />} />
+          <Route path="/admission-form/:token" element={<AdmissionForm />} />
 
           {/* Admin Routes */}
           <Route path="/admin" element={<AdminDashboard />}>
@@ -121,8 +140,6 @@ function App() {
             <Route path="feedback/create" element={<CreateFeedbackForm />} />
             <Route path="feedback/responses/:formId" element={<ViewFeedbackResponses />} />
 
-            <Route path="create-exam" element={<CreateExam />} />
-
             <Route path="settings" element={<Settings />} />
 
             <Route path="manage-faculty" element={<ManageFaculty />} />
@@ -130,6 +147,8 @@ function App() {
             <Route path="faculty/add" element={<AddFaculty />} />
 
             <Route path="assign-subjects" element={<AssignSubjects />} />
+            <Route path="manage-classes" element={<ManageClasses />} />
+            <Route path="assign-students-to-class" element={<AssignStudentsToClass />} />
 
             <Route
               path="view-faculty"
@@ -205,6 +224,21 @@ function App() {
             <Route
               path="attendance"
               element={<Attendance />}
+            />
+
+            <Route
+              path="marks"
+              element={<MarksUpload />}
+            />
+
+            <Route
+              path="report-cards"
+              element={<ReportCardGenerator />}
+            />
+
+            <Route
+              path="ptm"
+              element={<SchedulePTM />}
             />
 
             <Route
@@ -324,6 +358,37 @@ function App() {
               }
             />
 
+          </Route>
+
+          {/* Admission Officer Routes */}
+
+          <Route
+            path="/admission"
+            element={
+              <ProtectedRoute role="admission_officer">
+                <AdmissionOfficerDashboard />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdmissionStatsDashboard />} />
+            <Route path="dashboard" element={<AdmissionStatsDashboard />} />
+            <Route path="enquiries" element={<EnquiryDashboard />} />
+            <Route path="forms" element={<AdmissionFormsReview />} />
+            <Route path="analytics" element={<AdmissionAnalytics />} />
+          </Route>
+
+          {/* Parent Portal Routes */}
+
+          <Route
+            path="/parent"
+            element={
+              <ProtectedRoute role="parent">
+                <ParentDashboard />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ParentHome />} />
+            <Route path="dashboard" element={<ParentHome />} />
           </Route>
         </Routes>
       </div>

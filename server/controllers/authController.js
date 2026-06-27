@@ -1,75 +1,114 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import Student from "../models/Student.js";
+import Student, { generateRollNo } from "../models/Student.js";
 import Faculty from "../models/Faculty.js";
 import Admin from "../models/Admin.js";
+import AdmissionOfficer from "../models/AdmissionOfficer.js";
+import Parent from "../models/Parent.js";
 
 // ─────────────────────────────────────────────────────────────
 // HELPER — sign JWT
 // ─────────────────────────────────────────────────────────────
 const signToken = (userId, role) =>
-  jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
+  jwt.sign({ id: userId, role }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 // ─────────────────────────────────────────────────────────────
 // HELPER — fetch role-specific profile by userId
-// Returns null if none found yet (profile created separately)
 // ─────────────────────────────────────────────────────────────
 const getProfile = async (role, userId) => {
   if (role === "student") return Student.findOne({ userId });
   if (role === "faculty") return Faculty.findOne({ userId });
   if (role === "admin")   return Admin.findOne({ userId });
+  if (role === "admission_officer") return AdmissionOfficer.findOne({ userId });
+  if (role === "parent") {
+    return Parent.findOne({ userId }).populate({
+      path: "children",
+      populate: { path: "userId", select: "name email" },
+    });
+  }
   return null;
 };
 
 // ─────────────────────────────────────────────────────────────
+// HELPER — is a string an email address?
+// ─────────────────────────────────────────────────────────────
+const isEmail = (str) => /^\S+@\S+\.\S+$/.test(str);
+
+// ─────────────────────────────────────────────────────────────
 // POST /api/auth/login
-// Single endpoint for all roles.
-// Body: { email, password }
+// Supports two login methods:
+//   1. Email + password  (all roles)
+//   2. Roll number + password  (students only)
+//      — On first login the password equals the roll number itself.
+//      — After login, mustChangePassword flag tells frontend to
+//        redirect to the Change Password page.
 // ─────────────────────────────────────────────────────────────
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email: loginField, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: "Email and password are required" });
+    if (!loginField || !password) {
+      return res.status(400).json({ success: false, message: "Login ID and password are required" });
     }
 
-    // 1. Find user by email
-    const user = await User.findOne({ email: email.toLowerCase() });
-    if (!user) {
-      return res.status(404).json({ success: false, message: "No account found with this email" });
+    let user = null;
+
+    if (isEmail(loginField)) {
+      // ── Standard email login ───────────────────────────────
+      user = await User.findOne({ email: loginField.toLowerCase() });
+      if (!user) {
+        return res.status(404).json({ success: false, message: "No account found with this email" });
+      }
+    } else {
+      // ── Roll number login (students only) ──────────────────
+      // loginField is treated as a roll number.
+      // Find the Student doc with that rollNo, then get the User.
+      const student = await Student.findOne({
+        rollNo: loginField.trim().toUpperCase(),
+      });
+
+      if (!student) {
+        return res.status(404).json({
+          success: false,
+          message: "No student found with this roll number",
+        });
+      }
+
+      user = await User.findById(student.userId);
+      if (!user) {
+        return res.status(404).json({ success: false, message: "User account not found" });
+      }
     }
 
-    // 2. Check active status
+    // ── Check account is active ────────────────────────────
     if (!user.isActive) {
-      return res.status(403).json({ success: false, message: "Your account has been deactivated. Contact admin." });
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated. Contact admin.",
+      });
     }
 
-    // 3. Verify password (uses model method — bcrypt compare)
+    // ── Verify password ────────────────────────────────────
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: "Invalid password" });
     }
 
-    // 4. Load role-specific profile
+    // ── Load role-specific profile & sign token ────────────
     const profile = await getProfile(user.role, user._id);
-
-    // 5. Sign token  { id, role }
-    const token = signToken(user._id, user.role);
+    const token   = signToken(user._id, user.role);
 
     return res.status(200).json({
-      success: true,
-      message: "Login successful",
+      success:            true,
+      message:            "Login successful",
       token,
+      mustChangePassword: user.mustChangePassword, // ← frontend checks this
       user: {
-        _id:     user._id,
-        name:    user.name,
-        email:   user.email,
-        role:    user.role,
+        _id:   user._id,
+        name:  user.name,
+        email: user.email,
+        role:  user.role,
       },
-      // profile is null if admin has no separate Admin doc yet
       profile: profile || null,
     });
 
@@ -81,36 +120,81 @@ export const login = async (req, res) => {
 
 // ─────────────────────────────────────────────────────────────
 // POST /api/auth/register-student   (called by admin)
-// Body: { name, email, password, prn, rollNo, phone, course,
-//         year, semester, address, admissionDate }
+// Body: { name, email, password, prn, phone, course, year,
+//         semester, address, admissionDate, parent?, emailVerified? }
+//
+// Roll number is AUTO-GENERATED by the Student pre('save') hook.
+// Initial password is set to the generated roll number so the
+// student can log in on day one with just their roll number.
+// mustChangePassword is set to true so they are forced to
+// create a new password on first login.
 // ─────────────────────────────────────────────────────────────
 export const registerStudent = async (req, res) => {
   try {
     const {
       name, email, password,
-      prn, rollNo, phone, course, year, semester, address, admissionDate,
+      prn, phone, course, year, semester, address, admissionDate,
+      emailVerified,
+      parent,
     } = req.body;
 
-    // 1. Check duplicate
+    // 1. Check duplicate email
     const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) {
       return res.status(400).json({ success: false, message: "Email already registered" });
     }
 
-    // 2. Create User (password hashed by pre-save hook)
-    const user = await User.create({ name, email, password, role: "student" });
+    // 2. Create Student profile FIRST so the hook generates rollNo
+    //    We use a temporary placeholder userId then patch it after
+    //    the User is created. Or: create User first then Student.
+    //    We create User first with admin-provided password,
+    //    then override it with rollNo after Student is created.
 
-    // 3. Create Student profile
+    // Create User with admin-provided password (temporary)
+    const user = await User.create({
+      name,
+      email,
+      password,       // will be overridden below with rollNo
+      role: "student",
+      mustChangePassword: true, // force change on first login
+    });
+
+    // 3. Create Student profile — rollNo is generated by pre('save')
     const student = await Student.create({
       userId: user._id,
-      prn, rollNo, phone, course, year, semester, address, admissionDate,
+      prn,
+      phone,
+      phoneVerified: emailVerified || false,
+      course,
+      year,
+      semester,
+      address,
+      admissionDate,
+      ...(parent && {
+        parent: {
+          name:          parent.name,
+          contact:       parent.contact,
+          email:         parent.email,
+          relationship:  parent.relationship,
+          phoneVerified: parent.emailVerified || false,
+        },
+      }),
     });
+
+    // 4. Set initial password = rollNo
+    //    Student can now log in with:  rollNo / rollNo
+    //    They are forced to change it on first login.
+    user.password = student.rollNo;   // pre-save hook will bcrypt this
+    await user.save();
+
+    console.log(`✅ Student: ${name} | Roll: ${student.rollNo} | Initial pwd = roll number`);
 
     return res.status(201).json({
       success: true,
       message: "Student registered successfully",
       user,
       student,
+      rollNo: student.rollNo,
     });
 
   } catch (error) {
@@ -120,10 +204,33 @@ export const registerStudent = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────
-// POST /api/auth/register-faculty   (called by admin)
-// Body: { name, email, password, phone, gender, department,
-//         qualification, experience, teacherId, joiningDate,
-//         currentAddress, permanentAddress }
+// GET /api/auth/preview-rollno?course=BCA&year=First Year
+// Returns what the next roll number will be (for live preview).
+// ─────────────────────────────────────────────────────────────
+export const previewRollNo = async (req, res) => {
+  try {
+    const { course, year } = req.query;
+    if (!course || !year) {
+      return res.status(400).json({ success: false, message: "course and year are required" });
+    }
+
+    const count = await Student.countDocuments({
+      course,
+      year,
+      rollNo: { $exists: true, $ne: null },
+    });
+
+    const preview = generateRollNo(course, year, count + 1);
+    return res.status(200).json({ success: true, rollNo: preview });
+
+  } catch (error) {
+    console.error("PREVIEW ROLLNO ERROR:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+// POST /api/auth/register-faculty
 // ─────────────────────────────────────────────────────────────
 export const registerFaculty = async (req, res) => {
   try {
@@ -138,20 +245,14 @@ export const registerFaculty = async (req, res) => {
       return res.status(400).json({ success: false, message: "Email already registered" });
     }
 
-    const user = await User.create({ name, email, password, role: "faculty" });
-
+    const user    = await User.create({ name, email, password, role: "faculty" });
     const faculty = await Faculty.create({
       userId: user._id,
       phone, gender, department, qualification, experience,
       teacherId, joiningDate, currentAddress, permanentAddress,
     });
 
-    return res.status(201).json({
-      success: true,
-      message: "Faculty registered successfully",
-      user,
-      faculty,
-    });
+    return res.status(201).json({ success: true, message: "Faculty registered successfully", user, faculty });
 
   } catch (error) {
     console.error("REGISTER FACULTY ERROR:", error);
@@ -161,7 +262,6 @@ export const registerFaculty = async (req, res) => {
 
 // ─────────────────────────────────────────────────────────────
 // POST /api/auth/register-admin
-// Body: { name, email, password, phone? }
 // ─────────────────────────────────────────────────────────────
 export const registerAdmin = async (req, res) => {
   try {
@@ -172,15 +272,10 @@ export const registerAdmin = async (req, res) => {
       return res.status(400).json({ success: false, message: "Email already registered" });
     }
 
-    const user = await User.create({ name, email, password, role: "admin" });
+    const user  = await User.create({ name, email, password, role: "admin" });
     const admin = await Admin.create({ userId: user._id, phone });
 
-    return res.status(201).json({
-      success: true,
-      message: "Admin registered successfully",
-      user,
-      admin,
-    });
+    return res.status(201).json({ success: true, message: "Admin registered successfully", user, admin });
 
   } catch (error) {
     console.error("REGISTER ADMIN ERROR:", error);
@@ -189,24 +284,40 @@ export const registerAdmin = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────
-// GET /api/auth/me     (requires auth token)
-// Returns full user + their role-specific profile
+// POST /api/auth/register-admission-officer
+// ─────────────────────────────────────────────────────────────
+export const registerAdmissionOfficer = async (req, res) => {
+  try {
+    const { name, email, password, phone, employeeId } = req.body;
+
+    const exists = await User.findOne({ email: email.toLowerCase() });
+    if (exists) {
+      return res.status(400).json({ success: false, message: "Email already registered" });
+    }
+
+    const user    = await User.create({ name, email, password, role: "admission_officer" });
+    const officer = await AdmissionOfficer.create({ userId: user._id, phone, employeeId });
+
+    return res.status(201).json({ success: true, message: "Admission officer registered successfully", user, officer });
+
+  } catch (error) {
+    console.error("REGISTER ADMISSION OFFICER ERROR:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+// GET /api/auth/me
 // ─────────────────────────────────────────────────────────────
 export const getMe = async (req, res) => {
   try {
-    // req.user is set by authMiddleware { id, role }
     const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
     const profile = await getProfile(user.role, user._id);
-
-    return res.status(200).json({
-      success: true,
-      user,
-      profile,
-    });
+    return res.status(200).json({ success: true, user, profile });
 
   } catch (error) {
     console.error("GET ME ERROR:", error);
@@ -217,8 +328,6 @@ export const getMe = async (req, res) => {
 // ─────────────────────────────────────────────────────────────
 // POST /api/auth/forgot-password
 // Body: { email, newPassword }
-// (OTP verification is handled separately via /api/otp routes
-//  — call this only after OTP is verified)
 // ─────────────────────────────────────────────────────────────
 export const forgotPassword = async (req, res) => {
   try {
@@ -229,7 +338,6 @@ export const forgotPassword = async (req, res) => {
       return res.status(404).json({ success: false, message: "No account with this email" });
     }
 
-    // Setting password triggers pre-save hook → bcrypt hash
     user.password = newPassword;
     await user.save();
 
@@ -242,14 +350,14 @@ export const forgotPassword = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────
-// PUT /api/auth/change-password    (requires auth token)
+// PUT /api/auth/change-password   (requires auth token)
 // Body: { currentPassword, newPassword }
+// Also clears mustChangePassword flag after successful change.
 // ─────────────────────────────────────────────────────────────
 export const changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    // Must re-fetch with password field (toJSON strips it)
     const user = await User.findById(req.user.id);
 
     const isMatch = await user.comparePassword(currentPassword);
@@ -257,7 +365,8 @@ export const changePassword = async (req, res) => {
       return res.status(401).json({ success: false, message: "Current password is incorrect" });
     }
 
-    user.password = newPassword;
+    user.password           = newPassword;
+    user.mustChangePassword = false; // ← clear the flag once they change it
     await user.save();
 
     return res.status(200).json({ success: true, message: "Password changed successfully" });

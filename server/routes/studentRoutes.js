@@ -23,14 +23,15 @@ router.get("/all", protect, authorizeRoles("admin", "faculty"), async (req, res)
 });
 
 // ─────────────────────────────────────────────────────────────
-// GET /api/students/filter?course=&year=   (admin / faculty)
+// GET /api/students/filter?course=&year=&classRef=   (admin / faculty)
 // ─────────────────────────────────────────────────────────────
 router.get("/filter", protect, authorizeRoles("admin", "faculty"), async (req, res) => {
   try {
-    const { course, year } = req.query;
+    const { course, year, classRef } = req.query;
     const filter = {};
     if (course) filter.course = course;
     if (year)   filter.year = year;
+    if (classRef) filter.classRef = classRef;
 
     const students = await Student.find(filter)
       .populate("userId", "name email");
@@ -213,6 +214,73 @@ router.post("/assign-course/:studentId", protect, authorizeRoles("admin", "facul
     await student.save();
 
     res.json({ success: true, message: "Course assigned" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// POST /api/students/assign-class/:studentId   (admin)
+// Body: { classId }
+// Sets student.classRef — the link PTM and attendance use.
+// ─────────────────────────────────────────────────────────────
+router.post("/assign-class/:studentId", protect, authorizeRoles("admin"), async (req, res) => {
+  try {
+    const { classId } = req.body;
+    if (!classId) {
+      return res.status(400).json({ success: false, message: "classId is required" });
+    }
+
+    const student = await Student.findByIdAndUpdate(
+      req.params.studentId,
+      { $set: { classRef: classId } },
+      { new: true }
+    ).populate("userId", "name email").populate("classRef", "name");
+
+    if (!student) {
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    res.json({ success: true, message: "Student assigned to class", student });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// DELETE /api/students/remove-class/:studentId   (admin)
+// Clears student.classRef (unassign from class).
+// ─────────────────────────────────────────────────────────────
+router.delete("/remove-class/:studentId", protect, authorizeRoles("admin"), async (req, res) => {
+  try {
+    const student = await Student.findByIdAndUpdate(
+      req.params.studentId,
+      { $unset: { classRef: "" } },
+      { new: true }
+    ).populate("userId", "name email");
+
+    if (!student) {
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    res.json({ success: true, message: "Student removed from class", student });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// GET /api/students/by-class/:classId   (admin / faculty)
+// Returns all students assigned to the given class, with parent
+// email info — used by PTM preview and admin assignment UI.
+// ─────────────────────────────────────────────────────────────
+router.get("/by-class/:classId", protect, authorizeRoles("admin", "faculty"), async (req, res) => {
+  try {
+    const students = await Student.find({ classRef: req.params.classId })
+      .populate("userId", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, students });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

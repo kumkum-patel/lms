@@ -110,11 +110,10 @@ export const correctionRequiredEmail = ({ studentName, notes, admissionLink }) =
       <h2 style="color:#d97706;">Hi ${studentName},</h2>
       <p>Our admissions team reviewed your submitted form and found a few things that need correction before we can proceed:</p>
       <p style="background:#fef3c7; padding:14px 18px; border-radius:8px;">${notes || "Please review your submitted details and documents."}</p>
-      ${
-        admissionLink
-          ? `<p><a href="${admissionLink}" style="background:#3b82f6; color:white; padding:12px 20px; border-radius:8px; text-decoration:none; display:inline-block;">Update Your Form</a></p>`
-          : ""
-      }
+      ${admissionLink
+      ? `<p><a href="${admissionLink}" style="background:#3b82f6; color:white; padding:12px 20px; border-radius:8px; text-decoration:none; display:inline-block;">Update Your Form</a></p>`
+      : ""
+    }
       <p style="color:#6b7280; font-size:13px; margin-top:30px;">— ATSS College Admissions Team</p>
     </div>
   `,
@@ -196,11 +195,10 @@ export const reportCardEmail = ({ studentName, overallPercentage }) => ({
     <div style="font-family: Inter, Arial, sans-serif; max-width: 560px; margin: auto;">
       <h2 style="color:#3b82f6;">Hi ${studentName},</h2>
       <p>This semester's report card is attached as a PDF.</p>
-      ${
-        overallPercentage !== undefined
-          ? `<p>Overall Percentage: <strong>${overallPercentage}%</strong></p>`
-          : ""
-      }
+      ${overallPercentage !== undefined
+      ? `<p>Overall Percentage: <strong>${overallPercentage}%</strong></p>`
+      : ""
+    }
       <p style="color:#6b7280; font-size:13px;">If you have any questions about your results, please reach out to your class teacher.</p>
       <p style="color:#6b7280; font-size:13px; margin-top:20px;">— ATSS College Admissions Team</p>
     </div>
@@ -251,6 +249,21 @@ export const academicWarningEmail = ({ parentName, studentName, message }) => ({
       <p style="background:#fee2e2; padding:14px 18px; border-radius:8px;">${message}</p>
       <p>Please reach out to the class teacher to discuss next steps.</p>
       <p style="color:#6b7280; font-size:13px; margin-top:20px;">— ATSS College Admissions Team</p>
+    </div>
+  `,
+});
+
+export const reservationAvailableEmail = ({ userName, bookTitle }) => ({
+  subject: `Good news — "${bookTitle}" is now available`,
+  html: `
+    <div style="font-family: Inter, Arial, sans-serif; max-width: 560px; margin: auto;">
+      <h2 style="color:#059669;">Hi ${userName || "there"},</h2>
+      <p>The book you reserved is now available at the library:</p>
+      <p style="background:#d1fae5; padding:14px 18px; border-radius:8px; font-weight:bold;">
+        ${bookTitle}
+      </p>
+      <p>Copies are limited and available on a first-come, first-served basis — visit the library soon to collect it.</p>
+      <p style="color:#6b7280; font-size:13px; margin-top:20px;">— ATSS College Library</p>
     </div>
   `,
 });

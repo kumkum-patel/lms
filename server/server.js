@@ -36,6 +36,7 @@ import reportCardRoutes from "./routes/reportCardRoutes.js";
 import ptmRoutes from "./routes/ptmRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import teacherMessageRoutes from "./routes/teacherMessageRoutes.js";
+import libraryRoutes from "./routes/libraryRoutes.js";
 
 
 // OTP ROUTE
@@ -100,6 +101,8 @@ app.use("/api/report-cards", reportCardRoutes);
 app.use("/api/ptm", ptmRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/teacher-messages", teacherMessageRoutes);
+app.use("/api/library", libraryRoutes);
+
 
 // =============================
 // ROOT CHECK

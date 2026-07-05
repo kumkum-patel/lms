@@ -5,10 +5,11 @@ import {
   FaUserGraduate,
   FaChalkboardTeacher,
   FaBook,
+  FaBookOpen,
   FaBullhorn,
   FaChalkboard,
   FaCommentDots,
-  FaFileAlt
+  FaFileAlt,
 } from "react-icons/fa";
 import "../admin/style/admin.css";
 
@@ -61,9 +62,9 @@ function AdminDashboard() {
             </Link>
           </li>
 
-          <li className={isActive("/admin/assign-students-to-class") ? "active" : ""}>
-            <Link to="/admin/assign-students-to-class">
-              <FaChalkboardTeacher /> Assign to Class
+          <li className={isActive("/library") ? "active" : ""}>
+            <Link to="/library/books">
+              <FaBookOpen /> Library
             </Link>
           </li>
 

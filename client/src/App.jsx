@@ -30,6 +30,19 @@ import AdmissionFormsReview from "./pages/admission/AdmissionFormsReview";
 import AdmissionAnalytics from "./pages/admission/AdmissionAnalytics";
 import ParentDashboard from "./pages/parent/ParentDashboard";
 import ParentHome from "./pages/parent/ParentHome";
+import LibraryDashboard from "./pages/library/LibraryDashboard";
+import LibraryStatsDashboard from "./pages/library/LibraryStatsDashboard";
+import Books from "./pages/library/Books";
+import IssueBook from "./pages/library/IssueBook";
+import ReturnBook from "./pages/library/ReturnBook";
+import MyIssuedBooks from "./pages/library/MyIssuedBooks";
+import Categories from "./pages/library/Categories";
+import Authors from "./pages/library/Authors";
+import Publishers from "./pages/library/Publishers";
+import MyReservations from "./pages/library/MyReservations";
+import LibrarySettings from "./pages/library/LibrarySettings";
+import MyFavorites from "./pages/library/MyFavorites";
+import ExportReports from "./pages/library/ExportReports";
 
 import Dashboard from "./pages/admin/Dashboard";
 import ManageStudent from "./pages/admin/ManageStudent";
@@ -42,7 +55,6 @@ import Courses from "./pages/admin/Courses";
 
 import AssignSubjects from "./pages/admin/AssignSubjects";
 import ManageClasses from "./pages/admin/ManageClasses";
-import AssignStudentsToClass from "./pages/admin/AssignStudentsToClass";
 import Announcements from "./pages/admin/Announcements";
 import AdminFeedbackDashboard from "./pages/admin/AdminFeedbackDashboard";
 import CreateFeedbackForm from "./pages/admin/CreateFeedbackForm";
@@ -102,7 +114,8 @@ function App() {
     location.pathname.startsWith("/admission/enquiries") ||
     location.pathname.startsWith("/admission/forms") ||
     location.pathname.startsWith("/admission/analytics") ||
-    location.pathname.startsWith("/parent");
+    location.pathname.startsWith("/parent") ||
+    location.pathname.startsWith("/library");
 
   return (
     <>
@@ -148,7 +161,6 @@ function App() {
 
             <Route path="assign-subjects" element={<AssignSubjects />} />
             <Route path="manage-classes" element={<ManageClasses />} />
-            <Route path="assign-students-to-class" element={<AssignStudentsToClass />} />
 
             <Route
               path="view-faculty"
@@ -390,8 +402,108 @@ function App() {
             <Route index element={<ParentHome />} />
             <Route path="dashboard" element={<ParentHome />} />
           </Route>
+
+          {/* Library Routes — accessible to Admin, Librarian, Faculty, Student */}
+
+          <Route
+            path="/library"
+            element={
+              <ProtectedRoute role={["admin", "librarian", "faculty", "student"]}>
+                <LibraryDashboard />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<LibraryStatsDashboard />} />
+            <Route path="dashboard" element={<LibraryStatsDashboard />} />
+            <Route path="books" element={<Books />} />
+            <Route
+              path="categories"
+              element={
+                <ProtectedRoute role={["librarian"]}>
+                  <Categories />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="authors"
+              element={
+                <ProtectedRoute role={["librarian"]}>
+                  <Authors />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="publishers"
+              element={
+                <ProtectedRoute role={["librarian"]}>
+                  <Publishers />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <ProtectedRoute role={["admin", "librarian"]}>
+                  <LibrarySettings />
+                </ProtectedRoute>
+              }
+            />
+
+
+            <Route
+              path="reports"
+              element={
+                <ProtectedRoute role={["admin", "librarian"]}>
+                  <ExportReports />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="issue"
+              element={
+                <ProtectedRoute role={["librarian"]}>
+                  <IssueBook />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="return"
+              element={
+                <ProtectedRoute role={["librarian"]}>
+                  <ReturnBook />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="my-books"
+              element={
+                <ProtectedRoute role={["student", "faculty"]}>
+                  <MyIssuedBooks />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="reservations"
+              element={
+                <ProtectedRoute role={["student", "faculty"]}>
+                  <MyReservations />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="favorites"
+              element={
+                <ProtectedRoute role={["admin", "librarian", "faculty", "student"]}>
+                  <MyFavorites />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
         </Routes>
-      </div>
+      </div >
 
       {/* Footer */}
       {!hideLayout && <Footer />}

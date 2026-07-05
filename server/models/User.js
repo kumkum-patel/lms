@@ -22,20 +22,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "faculty", "student", "admission_officer", "parent"],
+      enum: ["admin", "faculty", "student", "admission_officer", "parent", "librarian"],
       required: [true, "Role is required"],
     },
     isActive: {
       type: Boolean,
       default: true,
-    },
-
-    // ── NEW: force password change on first login ─────────────
-    // Set to true when a student account is created with roll number
-    // as the initial password. After they change it, set to false.
-    mustChangePassword: {
-      type: Boolean,
-      default: false,
     },
   },
   { timestamps: true }

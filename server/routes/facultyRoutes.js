@@ -5,7 +5,9 @@ import Student from "../models/Student.js";
 import Course from "../models/Course.js";
 import Assignment from "../models/Assignment.js";
 import Attendance from "../models/Attendance.js";
-import Activity from "../models/Activity.js";
+import Submission from "../models/Submission.js";
+import Materials  from "../models/Materials.js";
+import Exam       from "../models/Exam.js";
 import { protect, authorizeRoles } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -138,27 +140,83 @@ router.delete("/delete/:facultyId", protect, authorizeRoles("admin"), async (req
 // ─────────────────────────────────────────────────────────────
 router.get("/dashboard", protect, authorizeRoles("faculty"), async (req, res) => {
   try {
-    const totalStudents    = await Student.countDocuments();
-    const totalCourses     = await Course.countDocuments();
-    const totalAssignments = await Assignment.countDocuments();
+    const facultyUserId = req.user.id;
 
-    const attendanceData = await Attendance.find();
+    // ── Stats ─────────────────────────────────────────────────
+    const [totalStudents, totalCourses, totalAssignments, totalExams, attendanceData] =
+      await Promise.all([
+        Student.countDocuments(),
+        Course.countDocuments(),
+        Assignment.countDocuments(),
+        Exam.countDocuments(),
+        Attendance.find().select("percentage"),
+      ]);
+
     const attendance =
       attendanceData.length > 0
         ? Math.round(
-            attendanceData.reduce((sum, a) => sum + a.percentage, 0) /
+            attendanceData.reduce((sum, a) => sum + (a.percentage || 0), 0) /
               attendanceData.length
           )
         : 0;
 
-    const activities = await Activity.find().sort({ createdAt: -1 }).limit(5);
+    // ── Live Activity (built from real collections) ────────────
+    const facultyUser = await User.findById(facultyUserId).select("email");
+
+    const [recentSubmissions, recentAttendance, recentAssignments, recentMaterials] =
+      await Promise.all([
+        Submission.find()
+          .sort({ submittedAt: -1 })
+          .limit(6)
+          .populate("assignmentId", "title subject"),
+
+        Attendance.find({ markedBy: facultyUserId })
+          .sort({ createdAt: -1 })
+          .limit(6),
+
+        Assignment.find({ createdBy: facultyUserId })
+          .sort({ createdAt: -1 })
+          .limit(6),
+
+        facultyUser?.email
+          ? Materials.find({ facultyEmail: facultyUser.email }).sort({ createdAt: -1 }).limit(6)
+          : Promise.resolve([]),
+      ]);
+
+    const activityItems = [
+      ...recentSubmissions.map((s) => ({
+        message: `📝 ${s.studentName} submitted "${s.assignmentId?.title || "an assignment"}"${s.isLate ? " (late)" : ""}`,
+        time: s.submittedAt || s.createdAt,
+      })),
+      ...recentAttendance.map((a) => ({
+        message: `✅ Attendance marked for ${a.subject} on ${a.date}`,
+        time: a.createdAt,
+      })),
+      ...recentAssignments.map((a) => ({
+        message: `📋 Assignment posted: "${a.title}" — ${a.subject} (${a.course})`,
+        time: a.createdAt,
+      })),
+      ...recentMaterials.map((m) => ({
+        message: `📁 Material uploaded: "${m.title}" — ${m.subject} (${m.course}, ${m.semester})`,
+        time: m.createdAt,
+      })),
+    ];
+
+    activityItems.sort((a, b) => new Date(b.time) - new Date(a.time));
 
     res.json({
       success: true,
-      stats: { courses: totalCourses, students: totalStudents, assignments: totalAssignments, attendance },
-      activities,
+      stats: {
+        courses:     totalCourses,
+        students:    totalStudents,
+        assignments: totalAssignments,
+        attendance,
+        exams:       totalExams,
+      },
+      activities: activityItems.slice(0, 10),
     });
   } catch (err) {
+    console.error("FACULTY DASHBOARD ERROR:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });

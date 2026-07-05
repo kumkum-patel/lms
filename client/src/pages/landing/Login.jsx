@@ -6,14 +6,14 @@ import "../landing/style/Login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function Login() {
-  const [showPassword, setShowPassword]     = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const [strength, setStrength]             = useState("");
+  const [strength, setStrength] = useState("");
 
   const [loginData, setLoginData] = useState({ email: "", password: "" });
 
   const [showPopup, setShowPopup] = useState(false);
-  const [userRole, setUserRole]   = useState("");
+  const [userRole, setUserRole] = useState("");
 
   const [showForgotPopup, setShowForgotPopup] = useState(false);
   const [forgotData, setForgotData] = useState({ email: "", newPassword: "" });
@@ -42,7 +42,7 @@ function Login() {
   const checkStrength = (password) => {
     let score = 0;
     if (password.length >= 6) score++;
-    if (/[A-Z]/.test(password)) score++; 
+    if (/[A-Z]/.test(password)) score++;
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
     if (score <= 1) return "Weak";
@@ -72,35 +72,38 @@ function Login() {
 
       // Store token + user
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user",  JSON.stringify(data.user));
-      localStorage.setItem("role",  data.user.role);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("role", data.user.role);
 
       // Role-specific profile storage
       if (data.user.role === "student" && data.profile) {
-        localStorage.setItem("studentId",   data.profile._id);
+        localStorage.setItem("studentId", data.profile._id);
         localStorage.setItem("studentName", data.user.name);
         localStorage.setItem("student", JSON.stringify({
-          name:     data.user.name,
-          email:    data.user.email,
-          course:   data.profile.course,
+          name: data.user.name,
+          email: data.user.email,
+          course: data.profile.course,
           semester: data.profile.semester,
-          rollNo:   data.profile.rollNo,
+          rollNo: data.profile.rollNo,
         }));
       }
 
       if (data.user.role === "faculty" && data.profile) {
-        localStorage.setItem("profile",   JSON.stringify(data.profile));
+        localStorage.setItem("profile", JSON.stringify(data.profile));
         localStorage.setItem("facultyId", data.profile._id);
         localStorage.setItem("faculty", JSON.stringify({
-          name:       data.user.name,
-          email:      data.user.email,
+          name: data.user.name,
+          email: data.user.email,
           department: data.profile.department,
         }));
       }
 
-      if (data.user.role === "admin")            localStorage.setItem("adminId",    data.user._id);
-      if (data.user.role === "admission_officer") localStorage.setItem("officerId",  data.user._id);
-      if (data.user.role === "parent")            localStorage.setItem("parentId",   data.user._id);
+      if (data.user.role === "admin") localStorage.setItem("adminId", data.user._id);
+      if (data.user.role === "admission_officer") localStorage.setItem("officerId", data.user._id);
+      if (data.user.role === "parent") localStorage.setItem("parentId", data.user._id);
+      if (data.user.role === "librarian") {
+        localStorage.setItem("librarianId", data.user._id);
+      }
 
       setUserRole(data.user.role);
 
@@ -129,11 +132,12 @@ function Login() {
       return;
     }
 
-    if (userRole === "admin")             navigate("/admin/dashboard");
-    else if (userRole === "student")      navigate("/student/dashboard");
-    else if (userRole === "faculty")      navigate("/faculty/dashboard");
+    if (userRole === "admin") navigate("/admin/dashboard");
+    else if (userRole === "student") navigate("/student/dashboard");
+    else if (userRole === "faculty") navigate("/faculty/dashboard");
     else if (userRole === "admission_officer") navigate("/admission/dashboard");
-    else if (userRole === "parent")       navigate("/parent/dashboard");
+    else if (userRole === "parent") navigate("/parent/dashboard");
+    else if (userRole === "librarian") navigate("/library/dashboard");
   };
 
   // ── FORGOT PASSWORD ─────────────────────────────────────────
@@ -141,7 +145,7 @@ function Login() {
     e.preventDefault();
     if (!forgotData.email || !forgotData.newPassword) { alert("Please fill all fields"); return; }
     try {
-      const res  = await fetch("http://localhost:5000/api/auth/forgot-password", {
+      const res = await fetch("http://localhost:5000/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(forgotData),
@@ -335,7 +339,7 @@ function Login() {
 
                   <div style={{ height: "5px", marginTop: "5px", background: "#eee" }}>
                     <div style={{
-                      width:  strength === "Weak" ? "33%" : strength === "Medium" ? "66%" : "100%",
+                      width: strength === "Weak" ? "33%" : strength === "Medium" ? "66%" : "100%",
                       height: "100%",
                       background: strength === "Weak" ? "red" : strength === "Medium" ? "orange" : "green",
                       transition: "0.3s",

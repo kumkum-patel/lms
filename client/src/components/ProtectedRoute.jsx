@@ -9,8 +9,13 @@ function ProtectedRoute({ children, role }) {
   }
 
   // ❌ Wrong role trying to access
-  if (role && user.role !== role) {
-    return <Navigate to="/login" />;
+  // `role` can be a single string (existing behavior, unchanged) or
+  // an array of allowed roles (e.g. ["admin", "librarian", "faculty", "student"]).
+  if (role) {
+    const allowedRoles = Array.isArray(role) ? role : [role];
+    if (!allowedRoles.includes(user.role)) {
+      return <Navigate to="/login" />;
+    }
   }
 
   // ✅ Allowed

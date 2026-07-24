@@ -3,33 +3,33 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { FaPlus, FaTrash, FaFilePdf, FaUpload } from "react-icons/fa";
 
-const API            = "http://localhost:5000/api/exam";
+const API = "http://localhost:5000/api/exam";
 const SUBJECT_ASSIGN = "http://localhost:5000/api/subject-assign";
 
 export default function CreateExam() {
   const navigate = useNavigate();
-  const [saving,           setSaving]           = useState(false);
+  const [saving, setSaving] = useState(false);
   const [assignedSubjects, setAssignedSubjects] = useState([]);
 
-  const facultyId   = localStorage.getItem("facultyId") || "";
-  const token       = localStorage.getItem("token")     || "";
-  const headers     = { Authorization: `Bearer ${token}` };
-  const user        = JSON.parse(localStorage.getItem("user") || "{}");
+  const facultyId = localStorage.getItem("facultyId") || "";
+  const token = localStorage.getItem("token") || "";
+  const headers = { Authorization: `Bearer ${token}` };
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
   const facultyName = JSON.parse(localStorage.getItem("faculty") || "{}")?.name || user?.name || "";
 
   const [form, setForm] = useState({
-    title:        "",
-    description:  "",
-    subject:      "",
-    course:       "",
-    year:         "",
-    semester:     "",
-    examType:     "MCQ",
-    startTime:    "",
-    endTime:      "",
-    duration:     60,
-    totalMarks:   100,
-    passingMarks: 40,
+    title: "",
+    description: "",
+    subject: "",
+    course: "",
+    year: "",
+    semester: "",
+    examType: "MCQ",
+    startTime: "",
+    endTime: "",
+    duration: 60,
+    totalMarks: 0,     // recomputed live from questions — see totalMarksFromQuestions
+    passingMarks: 0,     // faculty must set this after adding questions
     instructions: "",
   });
 
@@ -38,11 +38,11 @@ export default function CreateExam() {
   ]);
 
   // ── PDF import state ──────────────────────────────────────
-  const fileInputRef          = useRef(null);
-  const [pdfFile,    setPdfFile]    = useState(null);
-  const [parsing,    setParsing]    = useState(false);
+  const fileInputRef = useRef(null);
+  const [pdfFile, setPdfFile] = useState(null);
+  const [parsing, setParsing] = useState(false);
   const [parseErrors, setParseErrors] = useState([]);
-  const [parseMsg,   setParseMsg]   = useState("");
+  const [parseMsg, setParseMsg] = useState("");
   const [importMode, setImportMode] = useState(null); // null | "pdf" | "manual"
 
   useEffect(() => { fetchAssignedSubjects(); }, []);
@@ -68,9 +68,9 @@ export default function CreateExam() {
       if (match) {
         setForm((prev) => ({
           ...prev,
-          subject:  value,
-          course:   match.course   || "",
-          year:     match.year     || "",
+          subject: value,
+          course: match.course || "",
+          year: match.year || "",
           semester: match.semester || "",
         }));
       }
@@ -109,10 +109,10 @@ export default function CreateExam() {
       // Map into the same shape the manual builder uses,
       // padding options to at least 4 slots for consistent UI
       const mapped = parsed.map((q) => ({
-        question:      q.question,
-        options:       [...q.options, "", "", "", ""].slice(0, Math.max(4, q.options.length)),
+        question: q.question,
+        options: [...q.options, "", "", "", ""].slice(0, Math.max(4, q.options.length)),
         correctAnswer: q.correctAnswer,
-        marks:         q.marks || 1,
+        marks: q.marks || 1,
       }));
 
       setQuestions(mapped);
@@ -173,20 +173,29 @@ export default function CreateExam() {
       if (form.examType === "MCQ") {
         const filled = q.options.filter((o) => o.trim());
         if (filled.length < 2) { alert(`Question ${i + 1} needs at least 2 options`); return; }
-        if (!q.correctAnswer)  { alert(`Select correct answer for Question ${i + 1}`); return; }
+        if (!q.correctAnswer) { alert(`Select correct answer for Question ${i + 1}`); return; }
       }
+    }
+
+    // Guard against an impossible passing threshold before hitting the server
+    if (Number(form.passingMarks) > totalMarksFromQuestions) {
+      alert(
+        `Passing marks (${form.passingMarks}) can't exceed the total marks from your questions (${totalMarksFromQuestions}). Please adjust one of them.`
+      );
+      return;
     }
 
     setSaving(true);
     try {
       await axios.post(API + "/create", {
         ...form,
+        totalMarks: totalMarksFromQuestions,   // send the REAL total, not the stale form default
         facultyName,
         questions: questions.map((q) => ({
-          question:      q.question.trim(),
-          options:       q.options.map((o) => o.trim()).filter((o) => o),
+          question: q.question.trim(),
+          options: q.options.map((o) => o.trim()).filter((o) => o),
           correctAnswer: (q.correctAnswer || "").trim(),
-          marks:         Number(q.marks) || 1,
+          marks: Number(q.marks) || 1,
         })),
       }, { headers });
 

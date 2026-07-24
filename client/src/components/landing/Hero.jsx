@@ -141,8 +141,8 @@ function Hero() {
         <br />
         <p>Join ATSS College and access world-class education from anywhere</p>
         <br />
-        <Link className="register-btn1" to="/register">
-          Register Now <span className="arrow">→</span>
+        <Link className="register-btn1" to="/enroll">
+          Enroll Now <span className="arrow">→</span>
         </Link>
       </section>
     </>

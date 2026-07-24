@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import { parseQuestionsFromText } from "../utils/parseQuestionsFromText.js";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createRequire } from "module";         // ← ADD THIS
+import { protect, authorizeRoles } from "../middleware/authMiddleware.js";
 
 const { getDocument, GlobalWorkerOptions } = pdfjsLib;
 
@@ -65,7 +66,7 @@ async function extractTextFromPdfBuffer(buffer) {
 // ─────────────────────────────────────────────────────────────
 // POST /api/exam/parse-pdf
 // ─────────────────────────────────────────────────────────────
-router.post("/parse-pdf", upload.single("pdf"), async (req, res) => {
+router.post("/parse-pdf", protect, authorizeRoles("faculty", "admin"), upload.single("pdf"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: "No PDF file uploaded" });

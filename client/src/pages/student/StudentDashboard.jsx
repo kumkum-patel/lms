@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   FaTachometerAlt,
@@ -10,13 +10,21 @@ import {
   FaChartBar,
   FaCog,
   FaCommentDots,
-  FaFileAlt   // ← ADD THIS
+  FaFileAlt,   // ← ADD THIS
+  FaChevronDown,
+  FaChevronRight,
 } from "react-icons/fa";
 import "../student/style/student.css";
 
 function StudentDashboard() {
   const user = JSON.parse(localStorage.getItem("user"));
   const location = useLocation();
+  const onExamPage = [
+    "/student/exams", "/student/examination-dashboard", "/student/exam-timetable",
+    "/student/classroom-allocation", "/student/roll-number-sheets",
+    "/student/exam-notices", "/student/exam-circulars", "/student/download-center",
+  ].some((p) => location.pathname.includes(p));
+  const [examMenuOpen, setExamMenuOpen] = useState(onExamPage);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -92,8 +100,56 @@ function StudentDashboard() {
             </Link>
           </li>
 
-          <li className={location.pathname.includes("/student/exams") ? "active" : ""}>
-            <Link to="/student/exams"><FaFileAlt /> Exams</Link>
+          <li className={onExamPage ? "active" : ""} style={{ marginBottom: 0 }}>
+            <div
+              onClick={() => setExamMenuOpen((v) => !v)}
+              role="button"
+              tabIndex={0}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                cursor: "pointer",
+                padding: "12px 15px",
+                borderRadius: 10,
+                color: onExamPage ? undefined : "#374151",
+                background: onExamPage ? "linear-gradient(135deg,#3b82f6,#9333ea)" : "transparent",
+              }}
+            >
+              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <FaFileAlt /> Examination
+              </span>
+              {examMenuOpen ? <FaChevronDown size={12} /> : <FaChevronRight size={12} />}
+            </div>
+
+            {examMenuOpen && (
+              <ul style={{ paddingLeft: 18, marginTop: 4 }}>
+                <li className={location.pathname.includes("/student/examination-dashboard") ? "active" : ""}>
+                  <Link to="/student/examination-dashboard"><FaTachometerAlt /> Dashboard</Link>
+                </li>
+                <li className={location.pathname.includes("/student/exams") ? "active" : ""}>
+                  <Link to="/student/exams"><FaFileAlt /> Online MCQ Exams</Link>
+                </li>
+                <li className={location.pathname.includes("/student/exam-timetable") ? "active" : ""}>
+                  <Link to="/student/exam-timetable"><FaFileAlt /> Exam Timetable</Link>
+                </li>
+                <li className={location.pathname.includes("/student/classroom-allocation") ? "active" : ""}>
+                  <Link to="/student/classroom-allocation"><FaFileAlt /> Classroom Allocation</Link>
+                </li>
+                <li className={location.pathname.includes("/student/roll-number-sheets") ? "active" : ""}>
+                  <Link to="/student/roll-number-sheets"><FaFileAlt /> Roll Number Sheets</Link>
+                </li>
+                <li className={location.pathname.includes("/student/exam-notices") ? "active" : ""}>
+                  <Link to="/student/exam-notices"><FaFileAlt /> Exam Notices</Link>
+                </li>
+                <li className={location.pathname.includes("/student/exam-circulars") ? "active" : ""}>
+                  <Link to="/student/exam-circulars"><FaFileAlt /> Exam Circulars</Link>
+                </li>
+                <li className={location.pathname.includes("/student/download-center") ? "active" : ""}>
+                  <Link to="/student/download-center"><FaFileAlt /> Download Center</Link>
+                </li>
+              </ul>
+            )}
           </li>
 
           <li

@@ -3,6 +3,7 @@ import { HiOutlineBookOpen } from "react-icons/hi";
 import { BsClipboardCheck } from "react-icons/bs";
 import { FaChartLine, FaSyncAlt } from "react-icons/fa";
 import { MdBarChart } from "react-icons/md";
+import ExaminationUpdatesWidget from "../examDocuments/ExaminationUpdatesWidget";
 
 const API = "http://localhost:5000/api";
 
@@ -179,6 +180,11 @@ function Dashboard() {
         ) : (
           <div className="text-center text-muted py-4">🚫 No activity yet</div>
         )}
+      </div>
+
+      {/* EXAMINATION UPDATES WIDGET */}
+      <div className="mt-3">
+        <ExaminationUpdatesWidget role="student" />
       </div>
 
       <style>{`

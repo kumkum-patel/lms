@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 
 const userSchema = new mongoose.Schema(
@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "faculty", "student", "admission_officer", "parent", "librarian"],
+      enum: ["admin", "faculty", "student", "admission_officer", "parent", "librarian", "tpo", "super_admin"],
       required: [true, "Role is required"],
     },
     isActive: {
@@ -33,18 +33,18 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// ── Hash password before saving ──────────────────────────────
+// â”€â”€ Hash password before saving â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// ── Instance method: compare password ────────────────────────
+// â”€â”€ Instance method: compare password â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 userSchema.methods.comparePassword = async function (plainPassword) {
   return bcrypt.compare(plainPassword, this.password);
 };
 
-// ── Never return password in JSON responses ───────────────────
+// â”€â”€ Never return password in JSON responses â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;

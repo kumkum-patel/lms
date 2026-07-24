@@ -60,10 +60,19 @@ const facultySchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    hodDepartment: {
-      // Only meaningful if isHOD is true — which department they head
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Department",
+    // ── HOD Module ───────────────────────────────────────────
+    // One HOD can head MULTIPLE departments (see HOD module spec).
+    // Replaces the old singular `hodDepartment` field — migrated via
+    // scripts/hodMigrateSingularField.js. Keep this as the only
+    // source of truth for department headship going forward.
+    hodDepartments: {
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Department",
+        },
+      ],
+      default: [],
     },
   },
   { timestamps: true }

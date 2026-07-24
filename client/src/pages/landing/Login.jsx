@@ -138,6 +138,8 @@ function Login() {
     else if (userRole === "admission_officer") navigate("/admission/dashboard");
     else if (userRole === "parent") navigate("/parent/dashboard");
     else if (userRole === "librarian") navigate("/library/dashboard");
+    else if (userRole === "tpo") navigate("/placement/dashboard");
+    else if (userRole === "super_admin") navigate("/placement/dashboard");
   };
 
   // ── FORGOT PASSWORD ─────────────────────────────────────────

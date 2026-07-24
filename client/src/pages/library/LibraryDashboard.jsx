@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { FaTachometerAlt, FaBook, FaExchangeAlt, FaUndo, FaFolder, FaUserEdit, FaBuilding, FaBookmark, FaCog, FaHeart, FaFileExport } from "react-icons/fa";
+import { FaTachometerAlt, FaBook, FaExchangeAlt, FaUndo, FaFolder, FaUserEdit, FaBuilding, FaBookmark, FaCog, FaHeart, FaArrowLeft } from "react-icons/fa";
 import "../admin/style/admin.css";
 
 // ─────────────────────────────────────────────────────────────
@@ -17,6 +17,11 @@ function LibraryDashboard() {
   const isStaff = user?.role === "librarian";
   const canViewSettings = user?.role === "admin" || user?.role === "librarian";
 
+  // Librarians live in this module — it IS their home, so no "back"
+  // link for them. Everyone else (admin/faculty/student) landed here
+  // from their own dashboard and needs a way out other than Logout.
+  const homePath = user?.role && user.role !== "librarian" ? `/${user.role}` : null;
+
   const handleLogout = () => {
     localStorage.clear();
     window.location.href = "/login";
@@ -32,6 +37,14 @@ function LibraryDashboard() {
         <h4 className="logo">📚 Library</h4>
 
         <ul>
+          {homePath && (
+            <li>
+              <Link to={homePath}>
+                <FaArrowLeft /> Back to Dashboard
+              </Link>
+            </li>
+          )}
+
           <li className={isActive("/library/dashboard") ? "active" : ""}>
             <Link to="/library/dashboard">
               <FaTachometerAlt /> Library Dashboard
@@ -51,18 +64,11 @@ function LibraryDashboard() {
           </li>
 
           {canViewSettings && (
-            <>
-              <li className={isActive("/library/reports") ? "active" : ""}>
-                <Link to="/library/reports">
-                  <FaFileExport /> Export Reports
-                </Link>
-              </li>
-              <li className={isActive("/library/settings") ? "active" : ""}>
-                <Link to="/library/settings">
-                  <FaCog /> Settings
-                </Link>
-              </li>
-            </>
+            <li className={isActive("/library/settings") ? "active" : ""}>
+              <Link to="/library/settings">
+                <FaCog /> Settings
+              </Link>
+            </li>
           )}
 
           {isStaff && (

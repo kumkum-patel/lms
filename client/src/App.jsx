@@ -5,6 +5,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 import Navbar from "./components/landing/Navbar";
 import Footer from "./components/landing/Footer";
@@ -20,8 +21,23 @@ import ForgotPassword from "./pages/landing/ForgotPassword";
 import CourseDetailsLanding from "./pages/landing/CourseDetails";
 import EnrollNow from "./pages/landing/EnrollNow";
 import AdmissionForm from "./pages/landing/AdmissionForm";
+import PublicCourses from "./pages/landing/Courses";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import PlacementLayout from "./pages/placement/PlacementLayout";
+import PlacementDashboard from "./pages/placement/Dashboard";
+import HiringPartners from "./pages/placement/HiringPartners";
+import PlacedStudents from "./pages/placement/PlacedStudents";
+import JobDrives from "./pages/placement/JobDrives";
+import PlacementStatistics from "./pages/placement/PlacementStatistics";
+import AtssPortal from "./pages/placement/AtssPortal";
+import InterviewPreparation from "./pages/placement/InterviewPreparation";
+import CareerRoadmaps from "./pages/placement/CareerRoadmaps";
+import ExternalJobDrives from "./pages/placement/ExternalJobDrives";
+import CompanyNotices from "./pages/placement/CompanyNotices";
+import ResumeBuilder from "./pages/placement/ResumeBuilder";
+import TrainingSessions from "./pages/placement/TrainingSessions";
+import Quizzes from "./pages/placement/Quizzes";
 import FacultyDashboard from "./pages/faculty/FacultyDashboard";
 import AdmissionOfficerDashboard from "./pages/admission/AdmissionOfficerDashboard";
 import AdmissionStatsDashboard from "./pages/admission/AdmissionStatsDashboard";
@@ -42,7 +58,6 @@ import Publishers from "./pages/library/Publishers";
 import MyReservations from "./pages/library/MyReservations";
 import LibrarySettings from "./pages/library/LibrarySettings";
 import MyFavorites from "./pages/library/MyFavorites";
-import ExportReports from "./pages/library/ExportReports";
 
 import Dashboard from "./pages/admin/Dashboard";
 import ManageStudent from "./pages/admin/ManageStudent";
@@ -52,6 +67,8 @@ import DepartmentStudentList from "./pages/admin/DepartmentStudentList";
 import SelectYear from "./pages/admin/SelectYear";
 
 import Courses from "./pages/admin/Courses";
+import ManageExamDocuments from "./pages/admin/ManageExamDocuments";
+import ManageClassroomAllocation from "./pages/admin/ManageClassroomAllocation";
 
 import AssignSubjects from "./pages/admin/AssignSubjects";
 import ManageClasses from "./pages/admin/ManageClasses";
@@ -65,6 +82,18 @@ import ManageFaculty from "./pages/admin/ManageFaculty";
 import AddFaculty from "./pages/admin/AddFaculty";
 import AdminExams from "./pages/admin/AdminExams";
 import ViewFacultyDepartments from "./pages/admin/ViewFacultyDepartments";
+import HodDepartments from "./pages/admin/HodDepartments";
+import HodAssign from "./pages/admin/HodAssign";
+import HodDashboard from "./pages/faculty/HodDashboard";
+import HodTeachers from "./pages/faculty/HodTeachers";
+import HodStudents from "./pages/faculty/HodStudents";
+import HodClasses from "./pages/faculty/HodClasses";
+import HodSubjects from "./pages/faculty/HodSubjects";
+import HodAttendance from "./pages/faculty/HodAttendance";
+import HodResults from "./pages/faculty/HodResults";
+import HodReports from "./pages/faculty/HodReports";
+import HodNotifications from "./pages/faculty/HodNotifications";
+import HodProfile from "./pages/faculty/HodProfile";
 import DepartmentFacultyList from "./pages/admin/DepartmentFacultyList";
 
 // Faculty
@@ -78,6 +107,12 @@ import ReportCardGenerator from "./pages/faculty/ReportCardGenerator";
 import SchedulePTM from "./pages/faculty/SchedulePTM";
 import FacultyExams from "./pages/faculty/FacultyExams";
 import CreateExam from "./pages/faculty/CreateExam";
+import FacultyExaminationDashboard from "./pages/faculty/ExaminationDashboard";
+import FacultyExamTimetable from "./pages/faculty/ExamTimetable";
+import FacultyClassroomAllocation from "./pages/faculty/ClassroomAllocation";
+import FacultyRollNumberSheets from "./pages/faculty/RollNumberSheets";
+import FacultyExamNotices from "./pages/faculty/ExamNotices";
+import FacultyExamCirculars from "./pages/faculty/ExamCirculars";
 import Announcement from "./pages/faculty/Announcement";
 import UploadMaterials from "./pages/faculty/UploadMaterials";
 import Profile from "./pages/faculty/Profile";
@@ -97,6 +132,13 @@ import StudentAssignment from "./pages/student/Assignments";
 import StudentAttendance from "./pages/student/Attendance";
 import StudentExams from "./pages/student/StudentExams";
 import AttemptExam from "./pages/student/AttemptExam";
+import StudentExaminationDashboard from "./pages/student/ExaminationDashboard";
+import StudentExamTimetable from "./pages/student/ExamTimetable";
+import StudentClassroomAllocation from "./pages/student/ClassroomAllocation";
+import StudentRollNumberSheets from "./pages/student/RollNumberSheets";
+import StudentExamNotices from "./pages/student/ExamNotices";
+import StudentExamCirculars from "./pages/student/ExamCirculars";
+import DownloadCenterView from "./pages/examDocuments/DownloadCenterView";
 import StudentResults from "./pages/student/StudentResults";
 import Materials from "./pages/student/Materials";
 import StudentFeedback from "./pages/student/StudentFeedback";
@@ -119,6 +161,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       <ToastContainer />
 
       {/* Navbar */}
@@ -131,6 +174,7 @@ function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/course/:id" element={<CourseDetailsLanding />} />
+          <Route path="/courses" element={<PublicCourses />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -138,6 +182,24 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/enroll" element={<EnrollNow />} />
           <Route path="/admission-form/:token" element={<AdmissionForm />} />
+
+          {/* Placement / TPO Routes */}
+          <Route path="/placement" element={<PlacementLayout />}>
+            <Route index element={<PlacementDashboard />} />
+            <Route path="dashboard" element={<PlacementDashboard />} />
+            <Route path="job-drives" element={<JobDrives />} />
+            <Route path="hiring-partners" element={<HiringPartners />} />
+            <Route path="placed-students" element={<PlacedStudents />} />
+            <Route path="statistics" element={<PlacementStatistics />} />
+            <Route path="atss-portal" element={<AtssPortal />} />
+            <Route path="interview-preparation" element={<InterviewPreparation />} />
+            <Route path="career-roadmaps" element={<CareerRoadmaps />} />
+            <Route path="external-drives" element={<ExternalJobDrives />} />
+            <Route path="company-notices" element={<CompanyNotices />} />
+            <Route path="resume-builder" element={<ResumeBuilder />} />
+            <Route path="training-sessions" element={<TrainingSessions />} />
+            <Route path="quizzes" element={<Quizzes />} />
+          </Route>
 
           {/* Admin Routes */}
           <Route path="/admin" element={<AdminDashboard />}>
@@ -161,6 +223,9 @@ function App() {
 
             <Route path="assign-subjects" element={<AssignSubjects />} />
             <Route path="manage-classes" element={<ManageClasses />} />
+
+            <Route path="departments" element={<HodDepartments />} />
+            <Route path="assign-hod" element={<HodAssign />} />
 
             <Route
               path="view-faculty"
@@ -189,6 +254,8 @@ function App() {
 
 
             <Route path="exams" element={<AdminExams />} />
+            <Route path="exam-documents" element={<ManageExamDocuments />} />
+            <Route path="classroom-allocation" element={<ManageClassroomAllocation />} />
             <Route
               path="view-student/:dept"
               element={<DepartmentStudentList />}
@@ -216,6 +283,17 @@ function App() {
             <Route index element={<MyCourses />} />
 
             <Route path="dashboard" element={<Dashboard2 />} />
+
+            <Route path="hod-dashboard" element={<HodDashboard />} />
+            <Route path="hod-teachers" element={<HodTeachers />} />
+            <Route path="hod-students" element={<HodStudents />} />
+            <Route path="hod-classes" element={<HodClasses />} />
+            <Route path="hod-subjects" element={<HodSubjects />} />
+            <Route path="hod-attendance" element={<HodAttendance />} />
+            <Route path="hod-results" element={<HodResults />} />
+            <Route path="hod-reports" element={<HodReports />} />
+            <Route path="hod-notifications" element={<HodNotifications />} />
+            <Route path="hod-profile" element={<HodProfile />} />
 
             <Route path="courses" element={<MyCourses />} />
 
@@ -276,6 +354,14 @@ function App() {
             <Route path="create-exam"
               element={<CreateExam />}
             />
+
+            <Route path="examination-dashboard" element={<FacultyExaminationDashboard />} />
+            <Route path="exam-timetable" element={<FacultyExamTimetable />} />
+            <Route path="classroom-allocation" element={<FacultyClassroomAllocation />} />
+            <Route path="roll-number-sheets" element={<FacultyRollNumberSheets />} />
+            <Route path="exam-notices" element={<FacultyExamNotices />} />
+            <Route path="exam-circulars" element={<FacultyExamCirculars />} />
+            <Route path="download-center" element={<DownloadCenterView />} />
 
             <Route
               path="profile"
@@ -341,6 +427,14 @@ function App() {
             <Route path="exam/:id"
               element={<AttemptExam />}
             />
+
+            <Route path="examination-dashboard" element={<StudentExaminationDashboard />} />
+            <Route path="exam-timetable" element={<StudentExamTimetable />} />
+            <Route path="classroom-allocation" element={<StudentClassroomAllocation />} />
+            <Route path="roll-number-sheets" element={<StudentRollNumberSheets />} />
+            <Route path="exam-notices" element={<StudentExamNotices />} />
+            <Route path="exam-circulars" element={<StudentExamCirculars />} />
+            <Route path="download-center" element={<DownloadCenterView />} />
 
             <Route path="results"
               element={<StudentResults />}
@@ -445,16 +539,6 @@ function App() {
               element={
                 <ProtectedRoute role={["admin", "librarian"]}>
                   <LibrarySettings />
-                </ProtectedRoute>
-              }
-            />
-
-
-            <Route
-              path="reports"
-              element={
-                <ProtectedRoute role={["admin", "librarian"]}>
-                  <ExportReports />
                 </ProtectedRoute>
               }
             />

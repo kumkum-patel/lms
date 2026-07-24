@@ -1,6 +1,7 @@
 import React from "react";
 import heroImg from "../../assets/hero.png";
 import { FaArrowRight } from "react-icons/fa";
+import axios from "axios";
 
 import { useEffect, useState, useRef } from "react";
 
@@ -10,32 +11,93 @@ import { Bar } from "react-chartjs-2";
 import "chart.js/auto";
 import { useNavigate } from "react-router-dom";
 
+const API = "http://localhost:5000/api/placement";
+const SERVER_ORIGIN = "http://localhost:5000";
+
+// Fallback values shown while live data loads (or if TPO hasn't
+// uploaded anything yet) — keeps the page from looking broken/empty.
+const FALLBACK_STATS = [
+  { value: 70, label: "Placement Rate", suffix: "%" },
+  { value: 8.5, label: "Highest Package", suffix: " LPA" },
+  { value: 4.5, label: "Average Package", suffix: " LPA" },
+  { value: 30, label: "Recruiting Companies", suffix: "+" },
+];
+const FALLBACK_GROWTH = {
+  labels: ["2021", "2022", "2023", "2024", "2025"],
+  values: [45, 55, 60, 65, 70],
+};
+const FALLBACK_PARTNERS = [
+  { name: "TCS" }, { name: "Infosys" }, { name: "Wipro" }, { name: "HCLTech" },
+  { name: "Accenture" }, { name: "Cognizant" }, { name: "IBM" }, { name: "Microsoft" },
+  { name: "Amazon" }, { name: "Google" },
+];
+
 
 
 function Career() {
   const navigate = useNavigate();
 
-  // 📊 STATS
-  const stats = [
-    { value: 70, label: "Placement Rate", suffix: "%" },
-    { value: 8.5, label: "Highest Package", suffix: " LPA" },
-    { value: 4.5, label: "Average Package", suffix: " LPA" },
-    { value: 30, label: "Recruiting Companies", suffix: "+" }
-  ];
+  // 📊 STATS — starts with fallback values, replaced once live data loads
+  const [stats, setStats] = useState(FALLBACK_STATS);
 
-  // 🏢 COMPANIES
-  const partners = [
-    { name: "TCS" },
-    { name: "Infosys" },
-    { name: "Wipro" },
-    { name: "HCLTech" },
-    { name: "Accenture" },
-    { name: "Cognizant" },
-    { name: "IBM" },
-    { name: "Microsoft" },
-    { name: "Amazon" },
-    { name: "Google" },
-  ];
+  // 🏢 COMPANIES — live hiring partners (falls back to static names until loaded)
+  const [partners, setPartners] = useState(FALLBACK_PARTNERS);
+
+  // 📈 GROWTH — live growth dataset (falls back to static demo curve)
+  const [growthLabels, setGrowthLabels] = useState(FALLBACK_GROWTH.labels);
+  const [growthValues, setGrowthValues] = useState(FALLBACK_GROWTH.values);
+
+  // 🔌 Fetch everything the page needs from the real Placement module.
+  // This page is public (no login required), so these calls hit the
+  // unauthenticated GET endpoints only — no token is sent or needed.
+  useEffect(() => {
+    const loadLiveData = async () => {
+      try {
+        const [partnersRes, statsRes, growthRes] = await Promise.all([
+          axios.get(`${API}/hiring-partners`).catch(() => null),
+          axios.get(`${API}/statistics`).catch(() => null),
+          axios.get(`${API}/growth`).catch(() => null),
+        ]);
+
+        if (partnersRes?.data?.data?.length) {
+          setPartners(
+            partnersRes.data.data.map((p) => ({
+              name: p.companyName,
+              logo: p.logo ? `${SERVER_ORIGIN}${p.logo}` : null,
+            }))
+          );
+        }
+
+        if (statsRes?.data?.data?.length) {
+          // Use the most recent year on record for the headline cards.
+          const latest = [...statsRes.data.data].sort((a, b) => (a.year > b.year ? -1 : 1))[0];
+          setStats([
+            { value: latest.placementPercent || 0, label: "Placement Rate", suffix: "%" },
+            { value: latest.highestPackage || 0, label: "Highest Package", suffix: " LPA" },
+            { value: latest.averagePackage || 0, label: "Average Package", suffix: " LPA" },
+            {
+              value: partnersRes?.data?.data?.length || 0,
+              label: "Recruiting Companies",
+              suffix: "+",
+            },
+          ]);
+        } else if (partnersRes?.data?.data?.length) {
+          // No stats uploaded yet, but we do have a live company count.
+          setStats((prev) =>
+            prev.map((s) => (s.label === "Recruiting Companies" ? { ...s, value: partnersRes.data.data.length } : s))
+          );
+        }
+
+        if (growthRes?.data?.data?.dataPoints?.length) {
+          setGrowthLabels(growthRes.data.data.dataPoints.map((d) => d.label));
+          setGrowthValues(growthRes.data.data.dataPoints.map((d) => d.value));
+        }
+      } catch (err) {
+        console.error("Career page live data fetch failed, using fallback content:", err);
+      }
+    };
+    loadLiveData();
+  }, []);
 
   // 🎯 STEPS
   const steps = [
@@ -46,10 +108,11 @@ function Career() {
     { id: 5, title: "Placement" },
   ];
 
-  // 🔢 COUNTER
+  // 🔢 COUNTER — re-runs whenever live stats replace the fallback values
   const [counts, setCounts] = useState(stats.map(() => 0));
 
   useEffect(() => {
+    setCounts(stats.map(() => 0));
     const interval = setInterval(() => {
       setCounts(prev =>
         prev.map((c, i) => {
@@ -60,15 +123,16 @@ function Career() {
       );
     }, 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [stats]);
 
-  // 📊 GRAPH
+  // 📊 GRAPH — driven by the live Placement Growth upload, falls back
+  // to a demo curve if the TPO hasn't uploaded anything yet.
   const chartData = {
-    labels: ["2021", "2022", "2023", "2024", "2025"],
+    labels: growthLabels,
     datasets: [
       {
-        label: "Placement %",
-        data: [45, 55, 60, 65, 70],
+        label: "Placement Growth",
+        data: growthValues,
         backgroundColor: "rgba(13,110,253,0.6)"
       }
     ]
@@ -288,7 +352,15 @@ function Career() {
                     }}
 
                   >
-                    {c.name}
+                    {c.logo ? (
+                      <img
+                        src={c.logo}
+                        alt={c.name}
+                        style={{ maxWidth: "80%", maxHeight: "60%", objectFit: "contain" }}
+                      />
+                    ) : (
+                      c.name
+                    )}
                   </div>
                 </div>
               ))}

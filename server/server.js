@@ -1,4 +1,4 @@
-console.log("🚀 SERVER FILE RUNNING FROM:", process.cwd());
+﻿console.log("🚀 SERVER FILE RUNNING FROM:", process.cwd());
 
 import dns from "dns";
 dns.setDefaultResultOrder("ipv4first");
@@ -11,6 +11,7 @@ import { fileURLToPath } from "url";
 
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 import mailRoutes from "./routes/mailRoutes.js";
 
 import adminRoutes from "./routes/adminRoutes.js";
@@ -37,6 +38,10 @@ import ptmRoutes from "./routes/ptmRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import teacherMessageRoutes from "./routes/teacherMessageRoutes.js";
 import libraryRoutes from "./routes/libraryRoutes.js";
+import hodRoutes from "./routes/hodRoutes.js";
+import placementRoutes from "./routes/placementRoutes.js";
+import examDocumentRoutes from "./routes/examDocumentRoutes.js";
+import classroomAllocationRoutes from "./routes/classroomAllocationRoutes.js";
 
 
 // OTP ROUTE
@@ -79,6 +84,7 @@ app.use("/api/attendance", attendanceRoutes);
 app.use("/api/course", courseRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/mail", mailRoutes);
 
 // OTP ROUTES
@@ -88,7 +94,9 @@ app.use("/api/otp", otpRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/subject-assign", subjectAssignRoutes);
 
-app.use("/api/exam", examRoutes);
+app.use("/api/exam", examRoutes); // examRoutes.js internally mounts examPdfRoutes too (POST /parse-pdf)
+app.use("/api/exam-documents", examDocumentRoutes);
+app.use("/api/classroom-allocations", classroomAllocationRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/feedback", feedbackRoutes);
@@ -97,11 +105,13 @@ app.use("/api/admission", admissionRoutes);
 app.use("/api/email", emailRouter);
 app.use("/api/marks", marksRoutes);
 app.use("/api/classes", classRoutes);
+app.use("/api/placement", placementRoutes);
 app.use("/api/report-cards", reportCardRoutes);
 app.use("/api/ptm", ptmRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/teacher-messages", teacherMessageRoutes);
 app.use("/api/library", libraryRoutes);
+app.use("/api/hod", hodRoutes);
 
 
 // =============================

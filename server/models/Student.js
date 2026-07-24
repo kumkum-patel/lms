@@ -1,10 +1,10 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // COURSE ABBREVIATION MAP
 // Used to auto-generate roll numbers like BCAFY01, MSCCSSY02
 // Add new courses here as needed.
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const COURSE_ABBR = {
   "BCA":          "BCA",
   "BBA":          "BBA",
@@ -15,21 +15,21 @@ export const COURSE_ABBR = {
   "MSc (CS)":     "MSCCS",
 };
 
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // YEAR CODE MAP
 // FY = First Year, SY = Second Year, TY = Third Year
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const YEAR_CODE = {
   "First Year":  "FY",
   "Second Year": "SY",
   "Third Year":  "TY",
 };
 
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // generateRollNo(course, year, count)
 // Returns e.g. "BCAFY01", "MSCCSSY12"
 // Exported so authController can use it for preview too.
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const generateRollNo = (course, year, count) => {
   const courseAbbr = COURSE_ABBR[course] || course.replace(/\s+/g, "").toUpperCase().slice(0, 6);
   const yearCode   = YEAR_CODE[year]     || year.replace(/\s+/g, "").toUpperCase().slice(0, 2);
@@ -37,12 +37,12 @@ export const generateRollNo = (course, year, count) => {
   return `${courseAbbr}${yearCode}${seq}`;
 };
 
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // SCHEMA
-// ─────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const studentSchema = new mongoose.Schema(
   {
-    // ── Relationship ─────────────────────────────────────────
+    // â”€â”€ Relationship â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -50,8 +50,8 @@ const studentSchema = new mongoose.Schema(
       unique: true,
     },
 
-    // ── System-generated unique identifier ────────────────────
-    // Format: STU-YYYY-XXXX  (kept as-is — internal system ID)
+    // â”€â”€ System-generated unique identifier â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Format: STU-YYYY-XXXX  (kept as-is â€” internal system ID)
     studentId: {
       type: String,
       unique: true,
@@ -59,7 +59,7 @@ const studentSchema = new mongoose.Schema(
       index: true,
     },
 
-    // ── Identity ──────────────────────────────────────────────
+    // â”€â”€ Identity â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     prn: { type: String, trim: true },
 
     // rollNo is now AUTO-GENERATED in format BCAFY01
@@ -73,18 +73,19 @@ const studentSchema = new mongoose.Schema(
     address:       { type: String },
     admissionDate: { type: Date },
 
-    // ── Academic (free-text — kept for backward compatibility) ─
+    // â”€â”€ Academic (free-text â€” kept for backward compatibility) â”€
     course:   { type: String },
     year:     { type: String },
     semester: { type: String },
 
-    // ── Academic (proper references) ──────────────────────────
+    // â”€â”€ Academic (proper references) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     departmentRef: { type: mongoose.Schema.Types.ObjectId, ref: "Department" },
     yearRef:       { type: mongoose.Schema.Types.ObjectId, ref: "Year" },
     semesterRef:   { type: mongoose.Schema.Types.ObjectId, ref: "Semester" },
     classRef:      { type: mongoose.Schema.Types.ObjectId, ref: "Class", index: true },
+    isAtss: { type: Boolean, default: false },
 
-    // ── Parent / Guardian details ─────────────────────────────
+    // â”€â”€ Parent / Guardian details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     parent: {
       name: { type: String, trim: true },
       contact: {
@@ -110,7 +111,7 @@ const studentSchema = new mongoose.Schema(
       ref: "User",
     },
 
-    // ── Enrolled courses ──────────────────────────────────────
+    // â”€â”€ Enrolled courses â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     courses: [
       {
         title:    String,
@@ -130,15 +131,15 @@ const studentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// ─────────────────────────────────────────────────────────────
-// pre('save') hook — runs before every new student is saved
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// pre('save') hook â€” runs before every new student is saved
 // 1. Auto-generate studentId  (STU-YYYY-XXXX)
 // 2. Auto-generate rollNo     (BCAFY01 format)
-//    — only if rollNo is not already set manually
-// ─────────────────────────────────────────────────────────────
+//    â€” only if rollNo is not already set manually
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 studentSchema.pre("save", async function () {
 
-  // ── 1. studentId ──────────────────────────────────────────
+  // â”€â”€ 1. studentId â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (!this.studentId) {
     const year   = new Date().getFullYear();
     const prefix = `STU-${year}-`;
@@ -150,7 +151,7 @@ studentSchema.pre("save", async function () {
     this.studentId = `${prefix}${String(countThisYear + 1).padStart(4, "0")}`;
   }
 
-  // ── 2. rollNo ─────────────────────────────────────────────
+  // â”€â”€ 2. rollNo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Skip if rollNo is already set (e.g. admin typed it manually,
   // or it was generated in a previous save).
   if (!this.rollNo && this.course && this.year) {

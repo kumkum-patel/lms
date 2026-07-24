@@ -1,5 +1,5 @@
-import Exam            from "../models/Exam.js";
-import ExamSubmission  from "../models/ExamSubmission.js";
+import Exam from "../models/Exam.js";
+import ExamSubmission from "../models/ExamSubmission.js";
 
 // ─────────────────────────────────────────────────────────────
 // POST /api/exam/create   (faculty)
@@ -12,16 +12,28 @@ export const createExam = async (req, res) => {
       totalMarks, passingMarks, questions, instructions,
     } = req.body;
 
+    // Total marks MUST reflect the actual questions, not a form default.
+    const computedTotal = (questions || []).reduce(
+      (t, q) => t + (Number(q.marks) || 1), 0
+    );
+
+    if (Number(passingMarks) > computedTotal) {
+      return res.status(400).json({
+        success: false,
+        message: `Passing marks (${passingMarks}) cannot exceed total marks from questions (${computedTotal}).`,
+      });
+    }
+
     const exam = await Exam.create({
       title, description, subject, course, year, semester,
       examType, startTime, endTime,
-      duration:     duration     || 60,
-      totalMarks:   totalMarks   || 100,
-      passingMarks: passingMarks || 40,
-      questions:    questions    || [],
+      duration: duration || 60,
+      totalMarks: computedTotal,
+      passingMarks: passingMarks || Math.round(computedTotal * 0.4),
+      questions: questions || [],
       instructions: instructions || "",
-      createdBy:    req.user?.id,
-      facultyName:  req.body.facultyName || "",
+      createdBy: req.user?.id,
+      facultyName: req.body.facultyName || "",
     });
 
     return res.status(201).json({
@@ -44,7 +56,7 @@ export const getAllExams = async (req, res) => {
     const { subject, course } = req.query;
     const filter = {};
     if (subject) filter.subject = subject;
-    if (course)  filter.course  = course;
+    if (course) filter.course = course;
 
     const exams = await Exam.find(filter).sort({ startTime: -1 });
 
@@ -71,7 +83,7 @@ export const getStudentExams = async (req, res) => {
     const { course, year } = req.query;
     const filter = {};
     if (course) filter.course = course;
-    if (year)   filter.year   = year;
+    if (year) filter.year = year;
 
     const exams = await Exam.find({ ...filter, isActive: true })
       .select("-questions.correctAnswer")  // hide answers
@@ -158,41 +170,49 @@ export const submitExam = async (req, res) => {
     const gradedAnswers = exam.questions.map((q, i) => {
       const studentAnswer = (answers?.[i] || "").toString().trim();
       const correctAnswer = (q.correctAnswer || "").toString().trim();
-      const isCorrect     = studentAnswer !== "" && studentAnswer === correctAnswer;
-      const marksAwarded  = isCorrect ? (q.marks || 1) : 0;
+      const isCorrect = studentAnswer !== "" && studentAnswer === correctAnswer;
+      const marksAwarded = isCorrect ? (q.marks || 1) : 0;
       if (isCorrect) score += marksAwarded;
 
       return {
         questionIndex: i,
-        question:      q.question,
-        selected:      studentAnswer,
-        correct:       correctAnswer,
+        question: q.question,
+        selected: studentAnswer,
+        correct: correctAnswer,
         isCorrect,
         marksAwarded,
       };
     });
 
-    const totalMarks  = exam.questions.reduce((t, q) => t + (q.marks || 1), 0);
-    const percentage  = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
-    const passed      = score >= (exam.passingMarks || 0);
-    const grade       = getGrade(percentage);
+    const totalMarks = exam.questions.reduce((t, q) => t + (q.marks || 1), 0);
+    const percentage = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
 
-    const now         = new Date();
-    const timeTaken   = startedAt
+    // passingMarks is stored as a raw mark value set at creation time —
+    // convert it to a percentage of the ACTUAL computed total so it lines
+    // up with however marks were distributed across questions.
+    const passingPercentage = exam.totalMarks > 0
+      ? Math.round((exam.passingMarks / exam.totalMarks) * 100)
+      : 40; // sane fallback
+
+    const passed = percentage >= passingPercentage;
+    const grade = getGrade(percentage);
+
+    const now = new Date();
+    const timeTaken = startedAt
       ? Math.round((now - new Date(startedAt)) / 60000)
       : exam.duration;
 
     const submission = await ExamSubmission.create({
       examId,
-      studentId:   studentId || req.user?.id,
+      studentId: studentId || req.user?.id,
       studentName,
-      answers:     gradedAnswers,
+      answers: gradedAnswers,
       score,
       totalMarks,
       percentage,
       passed,
       grade,
-      startedAt:   startedAt ? new Date(startedAt) : null,
+      startedAt: startedAt ? new Date(startedAt) : null,
       submittedAt: now,
       timeTaken,
     });
@@ -266,6 +286,10 @@ export const giveFeedback = async (req, res) => {
       { feedback, status: "Reviewed", reviewedAt: new Date(), reviewedBy: req.user?.id },
       { new: true }
     );
+
+    if (!submission) {
+      return res.status(404).json({ success: false, message: "Submission not found" });
+    }
 
     return res.json({ success: true, message: "Feedback saved ✅", submission });
   } catch (err) {
